@@ -5,6 +5,24 @@ import {
   updateBlogPost,
   deleteBlogPost,
 } from "../api/blogs";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
+
+const editorModules = {
+  toolbar: [
+    [{ header: [1, 2, 3, false] }],
+    ["bold", "italic", "underline", "strike"],
+    [{ list: "ordered" }, { list: "bullet" }],
+    ["blockquote", "link"],
+    ["clean"],
+  ],
+};
+
+const hasRichTextContent = (content) => {
+  const text = new DOMParser().parseFromString(content, "text/html").body
+    .textContent;
+  return Boolean(text?.trim());
+};
 
 // Helper function to automatically generate a URL-friendly slug from the title
 const slugify = (text) => {
@@ -71,6 +89,7 @@ export default function BlogManagement() {
 
   const [formData, setFormData] = useState(initialFormState);
   const [submitting, setSubmitting] = useState(false);
+  const [contentError, setContentError] = useState("");
 
   const handleInputChange = (e) => {
     const {name, type, checked, value} = e.target;
@@ -78,10 +97,18 @@ export default function BlogManagement() {
     setFormData({ ...formData, [name]: fieldValue });
   }
 
+  const handleContentChange = (content) => {
+    setFormData((previousFormData) => ({ ...previousFormData, content }));
+    if (hasRichTextContent(content)) {
+      setContentError("");
+    }
+  };
+
   // Open modal for Create
   const handleOpenCreate = () => {
     setIsEditing(false);
     setFormData(initialFormState);
+    setContentError("");
     setShowModal(true);
   };
 
@@ -99,12 +126,18 @@ export default function BlogManagement() {
       image: blog.coverImage || blog.image || "",
       published: blog.published ?? true, // Map backend published status back to frontend
     });
+    setContentError("");
     setShowModal(true);
   };
 
   // Submit form (Create or Update) to Backend
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!hasRichTextContent(formData.content)) {
+      setContentError("Blog content is required.");
+      return;
+    }
+    setContentError("");
     setSubmitting(true);
 
     // Construct the payload matching backend Mongoose schema requirements
@@ -368,14 +401,19 @@ export default function BlogManagement() {
                       <label className="form-label fw-semibold small text-secondary">
                         Full Content
                       </label>
-                      <textarea
-                        name="content"
-                        className="form-control"
-                        rows="5"
+                      <ReactQuill
+                        className="blog-content-editor"
+                        theme="snow"
                         value={formData.content}
-                        onChange={handleInputChange}
-                        required
-                      ></textarea>
+                        onChange={handleContentChange}
+                        modules={editorModules}
+                        aria-label="Full blog content"
+                      />
+                      {contentError && (
+                        <div className="invalid-feedback d-block" role="alert">
+                          {contentError}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

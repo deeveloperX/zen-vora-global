@@ -3,6 +3,8 @@ import { useParams, Link } from "react-router";
 import { API_BASE_URL } from "../api/apiBase";
 import { BsArrowRightShort } from "react-icons/bs";
 import DOMPurify from "isomorphic-dompurify";
+import "react-quill-new/dist/quill.snow.css";
+import "./BlogDetails.css";
 
 const BlogDetails = () => {
   const { slug } = useParams(); // Capture slug instead of id
@@ -128,7 +130,7 @@ const BlogDetails = () => {
 
             {/* Article Content */}
             <div
-              className="lh-lg text-secondary fs-6"
+              className="blog-content ql-editor lh-lg text-secondary fs-6"
               dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
             />
 

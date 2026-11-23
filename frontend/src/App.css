@@ -89,6 +89,11 @@
 .filter-white{
   filter: brightness(0) invert(1);
 }
+
+.blog-content-editor .ql-editor {
+  min-height: 220px;
+}
+
 /* global css end */
 
 /* navbar start */
