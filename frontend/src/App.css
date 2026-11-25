@@ -90,6 +90,15 @@
   filter: brightness(0) invert(1);
 }
 
+.admin-toast-container {
+  z-index: 1090;
+  width: min(420px, calc(100vw - 2rem));
+}
+
+.admin-toast-container .toast {
+  width: 100%;
+}
+
 .blog-content-editor .ql-editor {
   min-height: 220px;
 }

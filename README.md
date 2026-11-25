@@ -30,6 +30,18 @@ Run these from `frontend/`:
 
 See the [frontend README](./frontend/README.md) for the app’s pages and deployment details.
 
+## Backend image uploads
+
+Blog cover and service images are uploaded by the backend to Cloudinary under `zen-vora-global/blogs` and `zen-vora-global/services`. Cloudinary creates these folders when the first upload succeeds. Install backend dependencies from `backend/`, then add these values to `backend/.env` and to the backend hosting environment:
+
+```env
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+```
+
+Keep the API secret private and never add real credentials to Git. Admin image uploads accept JPEG, PNG, and WebP files up to 5 MB.
+
 ## Admin access
 
 Public signup creates `user` accounts only. To create an administrator or reset an existing administrator’s password, run this from `backend/` with the MongoDB connection available in `MONGO_URI`:

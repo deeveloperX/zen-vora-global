@@ -2,10 +2,10 @@ import { API_BASE_URL } from "./apiBase";
 
 const BLOGS_URL = `${API_BASE_URL}/api/blogs`;
 
-const getAuthHeaders = () => {
+const getAuthHeaders = (isFormData = false) => {
   const token = localStorage.getItem("token");
   return {
-    "Content-Type": "application/json",
+    ...(!isFormData ? { "Content-Type": "application/json" } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 };
@@ -25,10 +25,11 @@ export const getPublicBlogs = async () => {
 };
 
 export const createBlogPost = async (postData) => {
+  const isFormData = postData instanceof FormData;
   const res = await fetch(BLOGS_URL, {
     method: "POST",
-    headers: getAuthHeaders(),
-    body: JSON.stringify(postData),
+    headers: getAuthHeaders(isFormData),
+    body: isFormData ? postData : JSON.stringify(postData),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || "Failed to create blog post");
@@ -36,10 +37,11 @@ export const createBlogPost = async (postData) => {
 };
 
 export const updateBlogPost = async (id, postData) => {
+  const isFormData = postData instanceof FormData;
   const res = await fetch(`${BLOGS_URL}/${id}`, {
     method: "PATCH",
-    headers: getAuthHeaders(),
-    body: JSON.stringify(postData),
+    headers: getAuthHeaders(isFormData),
+    body: isFormData ? postData : JSON.stringify(postData),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || "Failed to update blog post");

@@ -33,6 +33,10 @@ const blogpostSchema = new mongoose.Schema(
       type: String,
       default: ''
     },
+    coverImagePublicId: {
+      type: String,
+      default: ''
+    },
     readTime: {
       type: String,
       default: '5 min read'

@@ -24,6 +24,10 @@ const serviceSchema = new mongoose.Schema({
     trim: true,
     maxlength: [2048, 'Service image URL cannot exceed 2048 characters']
   },
+  imagePublicId: {
+    type: String,
+    default: ''
+  },
   icon: {
     type: String,
     default: 'search',

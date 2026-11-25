@@ -7,8 +7,11 @@ import {
   updateHighlight,
 } from "../api/highlights";
 import IconUploadField from "./Components/IconUploadField";
+import useToast from "./Components/useToast";
+import { HiPencil, HiPlus } from "react-icons/hi";
 
 export default function HighlightsManagement() {
+  const showToast = useToast();
   const [highlights, setHighlights] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
@@ -16,7 +19,6 @@ export default function HighlightsManagement() {
   const [formData, setFormData] = useState({ title: "", subtitle: "", icon: "FiGlobe" });
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
-  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -58,13 +60,12 @@ export default function HighlightsManagement() {
     event.preventDefault();
     setSubmitting(true);
     setError("");
-    setNotice("");
 
     try {
       if (editingId === null) {
         const newHighlight = await createHighlight(formData);
         setHighlights((items) => [...items, newHighlight].sort((a, b) => a.id - b.id));
-        setNotice("Highlight created.");
+        showToast("Highlight created.");
       } else {
         const updatedItem = await updateHighlight(editingId, formData);
         setHighlights((items) =>
@@ -72,12 +73,12 @@ export default function HighlightsManagement() {
             highlight.id === editingId ? { ...highlight, ...updatedItem } : highlight,
           ),
         );
-        setNotice("Highlight updated.");
+        showToast("Highlight updated.");
       }
 
       setShowModal(false);
     } catch (err) {
-      setError(err.message || "Error saving highlight changes.");
+      showToast(err.message || "Error saving highlight changes.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -90,14 +91,13 @@ export default function HighlightsManagement() {
 
     setDeletingId(highlight.id);
     setError("");
-    setNotice("");
 
     try {
       await deleteHighlight(highlight.id);
       setHighlights((items) => items.filter((item) => item.id !== highlight.id));
-      setNotice("Highlight deleted.");
+      showToast("Highlight deleted.");
     } catch (err) {
-      setError(err.message || "Error deleting highlight.");
+      showToast(err.message || "Error deleting highlight.", "error");
     } finally {
       setDeletingId(null);
     }
@@ -122,16 +122,10 @@ export default function HighlightsManagement() {
           onClick={openCreate}
           className="btn btn-dark fw-semibold px-3"
         >
-          <i className="bi bi-plus-lg me-2" aria-hidden="true"></i>
+          <HiPlus className="me-2" aria-hidden="true" />
           Add Highlight
         </button>
       </div>
-
-      {notice && (
-        <div className="alert alert-success py-2" role="status">
-          {notice}
-        </div>
-      )}
 
       {error && (
         <div className="alert alert-danger py-2" role="alert">
@@ -169,7 +163,7 @@ export default function HighlightsManagement() {
                     onClick={() => openEdit(highlight)}
                     aria-label={`Edit ${highlight.title}`}
                   >
-                    <i className="bi bi-pencil me-sm-1" aria-hidden="true"></i>
+                    <HiPencil className="me-sm-1" aria-hidden="true" />
                     <span className="d-none d-sm-inline">Edit</span>
                   </button>
                   <button

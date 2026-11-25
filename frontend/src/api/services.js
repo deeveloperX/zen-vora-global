@@ -19,10 +19,11 @@ function adminOptions(options = {}) {
     throw new Error("Your admin session has expired. Please sign in again.");
   }
 
+  const isFormData = options.body instanceof FormData;
   return {
     ...options,
     headers: {
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(options.body && !isFormData ? { "Content-Type": "application/json" } : {}),
       Authorization: `Bearer ${token}`,
       ...options.headers,
     },
@@ -34,16 +35,24 @@ export function getServices() {
 }
 
 export function createService(service) {
+  const isFormData = service instanceof FormData;
   return requestServices(
     "",
-    adminOptions({ method: "POST", body: JSON.stringify(service) }),
+    adminOptions({
+      method: "POST",
+      body: isFormData ? service : JSON.stringify(service),
+    }),
   );
 }
 
 export function updateService(id, service) {
+  const isFormData = service instanceof FormData;
   return requestServices(
     `/${encodeURIComponent(id)}`,
-    adminOptions({ method: "PATCH", body: JSON.stringify(service) }),
+    adminOptions({
+      method: "PATCH",
+      body: isFormData ? service : JSON.stringify(service),
+    }),
   );
 }
 

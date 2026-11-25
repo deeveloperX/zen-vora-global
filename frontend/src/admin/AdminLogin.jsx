@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { AUTH_API_URL } from './authApi';
 
@@ -11,6 +11,14 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    if (location.state?.logout) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('userRole');
+      navigate('/admin', { replace: true, state: null });
+    }
+  }, [location.state, navigate]);
 
   const requestedPath = location.state?.from;
   const returnTo =

@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import AdminSidebar from "./AdminSidebar";
+import { ToastProvider } from "./ToastProvider";
 import { AUTH_API_URL } from "../authApi";
 
 export default function AdminLayout() {
@@ -122,16 +123,22 @@ export default function AdminLayout() {
   }
 
   return (
-<div className="d-flex min-vh-100 bg-light">
-      {/* Sidebar Component with props */}
-      <AdminSidebar isCollapsed={isSidebarCollapsed} toggleSidebar={toggleSidebar} />
+    <ToastProvider>
+      <div className="d-flex min-vh-100 bg-light">
+        <AdminSidebar
+          isCollapsed={isSidebarCollapsed}
+          toggleSidebar={toggleSidebar}
+        />
 
-      {/* Main Content Area */}
-      <div className="flex-grow-1 d-flex flex-column"
-        style={{ marginLeft: isSidebarCollapsed ? "80px" : "280px" }}>
-        <main className="p-4 flex-grow-1">
-          <Outlet />
-        </main>
+        <div
+          className="flex-grow-1 d-flex flex-column"
+          style={{ marginLeft: isSidebarCollapsed ? "80px" : "280px" }}
+        >
+          <main className="p-4 flex-grow-1">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </div>  );
+    </ToastProvider>
+  );
 }

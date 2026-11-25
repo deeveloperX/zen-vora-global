@@ -11,14 +11,14 @@ const TopNav = () => {
             className="text-white-50 text-decoration-none d-inline-flex align-items-center gap-2 small nav-hover"
           >
             <BsEnvelope className="fs-6" />
-            <span>zenvoraglobalventures@gmail.com</span>
+            {/* <span>zenvoraglobalventures@gmail.com</span> */}
           </Link>
 
           <Link to={`tel:+923203664619`} 
             className="text-white-50 text-decoration-none d-inline-flex align-items-center gap-2 small nav-hover"
           >
             <BsTelephone className="fs-6" />
-            <span>+92 320 3664619</span>
+            {/* <span>Call Us</span> */}
           </Link>
         </div>
 
@@ -37,7 +37,7 @@ const TopNav = () => {
             </Link>
             <span className="text-white-50">|</span> */}
             <Link to={`/support`} className="text-white-50 text-decoration-none nav-hover">
-              Support
+              Support 
               <BsHeadphones className='fs-6 ms-1  '/>
             </Link>
             {/* <span className="text-white-50">|</span>

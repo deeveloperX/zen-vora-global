@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   getAdminBlogs,
   createBlogPost,
@@ -7,6 +7,11 @@ import {
 } from "../api/blogs";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
+import useToast from "./Components/useToast";
+import { HiPlus } from "react-icons/hi";
+
+const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+const maxImageSize = 5 * 1024 * 1024;
 
 const editorModules = {
   toolbar: [
@@ -50,6 +55,7 @@ const createUniqueSlug = (title, existingBlogs) => {
 };
 
 export default function BlogManagement() {
+  const showToast = useToast();
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null); // State for error handling
@@ -90,12 +96,54 @@ export default function BlogManagement() {
   const [formData, setFormData] = useState(initialFormState);
   const [submitting, setSubmitting] = useState(false);
   const [contentError, setContentError] = useState("");
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [imageError, setImageError] = useState("");
+  const imagePreviewUrl = useRef("");
+
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl.current) {
+        URL.revokeObjectURL(imagePreviewUrl.current);
+      }
+    };
+  }, []);
+
+  const setSelectedImage = (file) => {
+    if (imagePreviewUrl.current) {
+      URL.revokeObjectURL(imagePreviewUrl.current);
+    }
+
+    const previewUrl = file ? URL.createObjectURL(file) : "";
+    imagePreviewUrl.current = previewUrl;
+    setImagePreview(previewUrl);
+    setImageFile(file);
+  };
 
   const handleInputChange = (e) => {
     const {name, type, checked, value} = e.target;
     const fieldValue = type === "checkbox" ? checked : value;
     setFormData({ ...formData, [name]: fieldValue });
   }
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0] || null;
+    if (file && !allowedImageTypes.has(file.type)) {
+      setSelectedImage(null);
+      setImageError("Choose a JPEG, PNG, or WebP image.");
+      e.target.value = "";
+      return;
+    }
+    if (file && file.size > maxImageSize) {
+      setSelectedImage(null);
+      setImageError("Image must be 5 MB or smaller.");
+      e.target.value = "";
+      return;
+    }
+
+    setSelectedImage(file);
+    setImageError("");
+  };
 
   const handleContentChange = (content) => {
     setFormData((previousFormData) => ({ ...previousFormData, content }));
@@ -109,6 +157,8 @@ export default function BlogManagement() {
     setIsEditing(false);
     setFormData(initialFormState);
     setContentError("");
+    setSelectedImage(null);
+    setImageError("");
     setShowModal(true);
   };
 
@@ -127,6 +177,8 @@ export default function BlogManagement() {
       published: blog.published ?? true, // Map backend published status back to frontend
     });
     setContentError("");
+    setSelectedImage(null);
+    setImageError("");
     setShowModal(true);
   };
 
@@ -137,7 +189,12 @@ export default function BlogManagement() {
       setContentError("Blog content is required.");
       return;
     }
+    if (!imageFile && !formData.image) {
+      setImageError("Choose a cover image to upload.");
+      return;
+    }
     setContentError("");
+    setImageError("");
     setSubmitting(true);
 
     // Construct the payload matching backend Mongoose schema requirements
@@ -153,22 +210,31 @@ export default function BlogManagement() {
       coverImage: formData.image, // Maps frontend 'image' to backend 'coverImage'
       published: formData.published, // Passes true/false to MongoDB backend
     };
+    const requestPayload = new FormData();
+    Object.entries(payload).forEach(([key, value]) => {
+      requestPayload.append(key, String(value ?? ""));
+    });
+    if (imageFile) {
+      requestPayload.append("image", imageFile);
+    }
 
     try {
       if (isEditing) {
-        await updateBlogPost(currentBlogId, payload);
+        await updateBlogPost(currentBlogId, requestPayload);
       } else {
-        await createBlogPost(payload);
+        await createBlogPost(requestPayload);
       }
+      showToast(isEditing ? "Blog post updated." : "Blog post created.");
       setShowModal(false);
       fetchBlogs(); // Refresh list from server
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Failed to save blog post.";
-      alert(
+      showToast(
         !isEditing && /E11000|duplicate key/i.test(message)
           ? "This blog URL is already in use. Please try again."
           : message,
+        "error",
       );
     } finally {
       setSubmitting(false);
@@ -181,9 +247,13 @@ export default function BlogManagement() {
       return;
     try {
       await deleteBlogPost(id);
+      showToast("Blog post deleted.");
       fetchBlogs(); // Refresh list from server
     } catch (err) {
-      alert(err.message);
+      showToast(
+        err instanceof Error ? err.message : "Failed to delete blog post.",
+        "error",
+      );
     }
   };
 
@@ -201,13 +271,8 @@ export default function BlogManagement() {
           onClick={handleOpenCreate}
           className="btn btn-dark fw-semibold px-3"
         >
-          <i className="bi bi-plus-lg me-2"></i> Add New Blog
+          <HiPlus className="me-2" aria-hidden="true" /> Add New Blog
         </button>
-      </div>
-
-      {/* Database Connection Alert */}
-      <div className="alert alert-success py-2 small">
-        Connected to MongoDB Database via Express Backend.
       </div>
       {/* Visible Error Banner for Admin */}
       {error && (
@@ -374,16 +439,37 @@ export default function BlogManagement() {
                       />
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label fw-semibold small text-secondary">
-                        Cover Image URL
+                      <label
+                        htmlFor="blog-cover-image"
+                        className="form-label fw-semibold small text-secondary"
+                      >
+                        Cover Image
                       </label>
                       <input
-                        type="text"
-                        name="image"
+                        id="blog-cover-image"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
                         className="form-control"
-                        value={formData.image}
-                        onChange={handleInputChange}
+                        onChange={handleImageChange}
+                        required={!formData.image}
+                        aria-describedby="blog-cover-image-help"
                       />
+                      <div id="blog-cover-image-help" className="form-text">
+                        JPEG, PNG, or WebP; maximum size 5 MB.
+                      </div>
+                      {imageError && (
+                        <div className="invalid-feedback d-block" role="alert">
+                          {imageError}
+                        </div>
+                      )}
+                      {(imagePreview || formData.image) && (
+                        <img
+                          src={imagePreview || formData.image}
+                          alt="Blog cover preview"
+                          className="img-thumbnail mt-2"
+                          style={{ maxHeight: "180px", maxWidth: "100%" }}
+                        />
+                      )}
                     </div>
                     <div className="col-12">
                       <label className="form-label fw-semibold small text-secondary">

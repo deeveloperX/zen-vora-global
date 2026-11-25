@@ -2,6 +2,8 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Service = require('../models/Service');
 const { verifyAdmin } = require('../middleware/auth');
+const { parseImageUpload } = require('../middleware/imageUpload');
+const { uploadImage, cleanupImage } = require('../utils/cloudinary');
 const { isCustomIconDataUri } = require('../utils/iconValidation');
 
 const router = express.Router();
@@ -13,8 +15,21 @@ const isPlainObject = (value) => (
   value !== null &&
   typeof value === 'object' &&
   !Array.isArray(value) &&
-  Object.getPrototypeOf(value) === Object.prototype
+  [Object.prototype, null].includes(Object.getPrototypeOf(value))
 );
+
+const normalizeServiceBody = (body) => {
+  if (!isPlainObject(body)) {
+    return body;
+  }
+
+  const normalizedBody = { ...body };
+  if (typeof normalizedBody.order === 'string' && /^\d+$/.test(normalizedBody.order)) {
+    normalizedBody.order = Number(normalizedBody.order);
+  }
+
+  return normalizedBody;
+};
 
 const validateServiceBody = (body, { partial = false } = {}) => {
   if (!isPlainObject(body)) {
@@ -63,16 +78,34 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.post('/', verifyAdmin, async (req, res) => {
-  const validationError = validateServiceBody(req.body);
+router.post('/', verifyAdmin, parseImageUpload, async (req, res) => {
+  const body = normalizeServiceBody(req.body);
+  if (req.file) {
+    body.image = 'uploaded-image';
+  }
+
+  const validationError = validateServiceBody(body);
   if (validationError) {
     return res.status(400).json({ message: validationError });
   }
 
+  let uploadedImage;
   try {
-    const service = await Service.create(req.body);
+    uploadedImage = await uploadImage(req.file, 'zenvora_global_ventures_web_media/services');
+    if (uploadedImage) {
+      body.image = uploadedImage.url;
+      body.imagePublicId = uploadedImage.publicId;
+    }
+
+    const service = await Service.create(body);
     return res.status(201).json(service);
   } catch (error) {
+    if (uploadedImage) {
+      await cleanupImage(uploadedImage.publicId, 'failed service creation');
+    }
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ message: error.message });
+    }
     if (validationErrorNames.includes(error.name)) {
       return res.status(400).json({ message: 'Invalid service', error: error.message });
     }
@@ -81,26 +114,52 @@ router.post('/', verifyAdmin, async (req, res) => {
   }
 });
 
-router.patch('/:id', verifyAdmin, async (req, res) => {
+router.patch('/:id', verifyAdmin, parseImageUpload, async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(400).json({ message: 'Invalid service id' });
   }
 
-  const validationError = validateServiceBody(req.body, { partial: true });
+  const body = normalizeServiceBody(req.body);
+  if (req.file) {
+    body.image = 'uploaded-image';
+  }
+
+  const validationError = validateServiceBody(body, { partial: true });
   if (validationError) {
     return res.status(400).json({ message: validationError });
   }
 
+  let uploadedImage;
   try {
     const service = await Service.findById(req.params.id);
     if (!service) {
       return res.status(404).json({ message: 'Service not found' });
     }
 
-    service.set(req.body);
+    const previousImagePublicId = service.imagePublicId;
+    const imageChanged = Boolean(req.file) ||
+      (Object.hasOwn(body, 'image') && body.image !== service.image);
+    uploadedImage = await uploadImage(req.file, 'zenvora_global_ventures_web_media/services');
+    service.set(body);
+    if (uploadedImage) {
+      service.image = uploadedImage.url;
+      service.imagePublicId = uploadedImage.publicId;
+    } else if (imageChanged) {
+      service.imagePublicId = '';
+    }
+
     await service.save();
+    if (imageChanged && previousImagePublicId) {
+      await cleanupImage(previousImagePublicId, 'replaced service image');
+    }
     return res.json(service);
   } catch (error) {
+    if (uploadedImage) {
+      await cleanupImage(uploadedImage.publicId, 'failed service update');
+    }
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ message: error.message });
+    }
     if (validationErrorNames.includes(error.name)) {
       return res.status(400).json({ message: 'Invalid service', error: error.message });
     }
@@ -120,6 +179,7 @@ router.delete('/:id', verifyAdmin, async (req, res) => {
       return res.status(404).json({ message: 'Service not found' });
     }
 
+    await cleanupImage(service.imagePublicId, 'deleted service');
     return res.json({ message: 'Service deleted successfully' });
   } catch (error) {
     return res.status(500).json({ message: 'Failed to delete service', error: error.message });

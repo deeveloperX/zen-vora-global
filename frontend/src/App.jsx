@@ -1,7 +1,7 @@
 import {
-  BrowserRouter,
-  Routes,
-  Route,
+  createBrowserRouter,
+  Outlet,
+  RouterProvider,
   useLocation,
   Navigate,
 } from "react-router";
@@ -42,30 +42,7 @@ function Layout() {
       {!hideGlobalElements && <TopBar />}
       {!hideGlobalElements && <Navbar />}
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/support" element={<Contact />} />
-        <Route path="/blogs" element={<Blogs />} />
-        <Route path="/blogs/:slug" element={<BlogDetails />} />
-        <Route path="/faqs" element={<FaqPage />} />
-        <Route path="/services" element={<ServicesPage />} />
-        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-        <Route path="/terms-conditions" element={<TermsConditions />} />
-        {/* Admin Login Route */}
-        <Route path="/admin" element={<AdminLogin />} />
-        <Route path="/admin/login" element={<Navigate to="/admin" replace />} />
-
-        {/* Admin Dashboard Layout & Nested Modules */}
-        <Route path="/dashboard" element={<AdminLayout />}>
-          <Route index element={<DashboardHome />} />
-          <Route path="blogs" element={<BlogManagement />} />
-          <Route path="services" element={<ServiceManagement />} />
-          <Route path="highlights" element={<HighlightsManagement />} />
-          <Route path="faqs" element={<FaqManagement />} />
-          <Route path="legal" element={<LegalManagement />} />
-        </Route>
-      </Routes>
+      <Outlet />
 
       {!hideGlobalElements && <Footer />}
 
@@ -87,12 +64,41 @@ function Layout() {
   );
 }
 
+const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    children: [
+      { index: true, element: <Home /> },
+      { path: "about", element: <About /> },
+      { path: "support", element: <Contact /> },
+      { path: "blogs", element: <Blogs /> },
+      { path: "blogs/:slug", element: <BlogDetails /> },
+      { path: "faqs", element: <FaqPage /> },
+      { path: "services", element: <ServicesPage /> },
+      { path: "privacy-policy", element: <PrivacyPolicy /> },
+      { path: "terms-conditions", element: <TermsConditions /> },
+      { path: "admin", element: <AdminLogin /> },
+      { path: "admin/login", element: <Navigate to="/admin" replace /> },
+      {
+        path: "dashboard",
+        element: <AdminLayout />,
+        children: [
+          { index: true, element: <DashboardHome /> },
+          { path: "blogs", element: <BlogManagement /> },
+          { path: "services", element: <ServiceManagement /> },
+          { path: "highlights", element: <HighlightsManagement /> },
+          { path: "faqs", element: <FaqManagement /> },
+          { path: "legal", element: <LegalManagement /> },
+        ],
+      },
+    ],
+  },
+]);
+
 function App() {
   return (
     <div className="overflow-x-hidden">
-      <BrowserRouter>
-        <Layout />
-      </BrowserRouter>
+      <RouterProvider router={router} />
     </div>
   );
 }

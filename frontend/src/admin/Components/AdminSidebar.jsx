@@ -14,9 +14,10 @@ export default function AdminSidebar({ isCollapsed, toggleSidebar }) {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userRole');
-    navigate('/admin', { replace: true });
+    navigate('/admin', {
+      replace: true,
+      state: { logout: true },
+    });
   };
   return (
     <div

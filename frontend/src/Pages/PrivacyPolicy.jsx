@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { BsCheckCircleFill } from "react-icons/bs";
 import { getLegalDocBySlug } from "../api/legal";
 
 const PrivacyPolicy = () => {
@@ -76,7 +77,10 @@ const PrivacyPolicy = () => {
                           key={i}
                           className="list-group-item bg-transparent border-0 text-muted py-1 ps-0"
                         >
-                          <i className="bi bi-check-circle-fill text-warning me-2"></i>{" "}
+                          <BsCheckCircleFill
+                            className="text-warning me-2"
+                            aria-hidden="true"
+                          />{" "}
                           {item}
                         </li>
                       ))}

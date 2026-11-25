@@ -5,6 +5,8 @@ import {
   getAdminFaqs,
   updateFaq,
 } from "../api/faqs";
+import useToast from "./Components/useToast";
+import { HiPlus } from "react-icons/hi";
 
 const emptyFaq = {
   question: "",
@@ -15,6 +17,7 @@ const emptyFaq = {
 };
 
 export default function FaqManagement() {
+  const showToast = useToast();
   const [faqs, setFaqs] = useState([]);
   const [formData, setFormData] = useState(emptyFaq);
   const [editingId, setEditingId] = useState(null);
@@ -22,7 +25,6 @@ export default function FaqManagement() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
 
   const loadFaqs = useCallback(async () => {
     setLoading(true);
@@ -91,24 +93,24 @@ export default function FaqManagement() {
     event.preventDefault();
     setSaving(true);
     setError("");
-    setNotice("");
 
     try {
       if (editingId === null) {
         await createFaq(formData);
-        setNotice("FAQ created.");
+        showToast("FAQ created.");
       } else {
         await updateFaq(editingId, formData);
-        setNotice("FAQ updated.");
+        showToast("FAQ updated.");
       }
 
       setShowModal(false);
       await loadFaqs();
     } catch (requestError) {
-      setError(
+      showToast(
         requestError instanceof Error
           ? requestError.message
           : "Could not save this FAQ.",
+        "error",
       );
     } finally {
       setSaving(false);
@@ -118,17 +120,17 @@ export default function FaqManagement() {
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this FAQ?")) return;
     setError("");
-    setNotice("");
 
     try {
       await deleteFaq(id);
-      setNotice("FAQ deleted.");
+      showToast("FAQ deleted.");
       await loadFaqs();
     } catch (requestError) {
-      setError(
+      showToast(
         requestError instanceof Error
           ? requestError.message
           : "Could not delete this FAQ.",
+        "error",
       );
     }
   };
@@ -152,18 +154,14 @@ export default function FaqManagement() {
           className="btn btn-dark fw-semibold"
           onClick={openCreate}
         >
-          <i className="bi bi-plus-lg me-2" aria-hidden="true"></i>Add FAQ
+          <HiPlus className="me-2" aria-hidden="true" />
+          Add FAQ
         </button>
       </div>
 
       {error && (
         <div className="alert alert-danger py-2" role="alert">
           {error}
-        </div>
-      )}
-      {notice && (
-        <div className="alert alert-success py-2" role="status">
-          {notice}
         </div>
       )}
       <div className="d-flex flex-wrap gap-3 mb-3">

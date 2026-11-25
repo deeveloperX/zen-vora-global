@@ -1,6 +1,10 @@
-import React from "react";
 import { Link } from "react-router";
-import { HiDocumentText, HiCog, HiShieldCheck } from "react-icons/hi";
+import {
+  HiArrowRight,
+  HiDocumentText,
+  HiCog,
+  HiShieldCheck,
+} from "react-icons/hi";
 
 export default function DashboardHome() {
   return (
@@ -14,7 +18,8 @@ export default function DashboardHome() {
           </p>
         </div>
         <span className="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold">
-          <i className="bi bi-shield-lock-fill me-1"></i> Secure Session Active
+          <HiShieldCheck className="me-1" aria-hidden="true" /> Secure Session
+          Active
         </span>
       </div>
 
@@ -43,7 +48,7 @@ export default function DashboardHome() {
                 to="/dashboard/blogs"
                 className="btn btn-outline-primary w-100 fw-semibold rounded-3 py-2"
               >
-                Manage Blogs <i className="bi bi-arrow-right ms-2"></i>
+                Manage Blogs <HiArrowRight className="ms-2" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -72,7 +77,8 @@ export default function DashboardHome() {
                 to="/dashboard/services"
                 className="btn btn-outline-success w-100 fw-semibold rounded-3 py-2"
               >
-                Manage Services <i className="bi bi-arrow-right ms-2"></i>
+                Manage Services{" "}
+                <HiArrowRight className="ms-2" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -101,7 +107,7 @@ export default function DashboardHome() {
                 to="/dashboard/legal"
                 className="btn btn-outline-warning text-dark w-100 fw-semibold rounded-3 py-2"
               >
-                Manage Legal <i className="bi bi-arrow-right ms-2"></i>
+                Manage Legal <HiArrowRight className="ms-2" aria-hidden="true" />
               </Link>
             </div>
           </div>

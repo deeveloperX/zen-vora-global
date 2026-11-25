@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   createService,
   deleteService,
@@ -7,7 +7,12 @@ import {
 } from "../api/services";
 import ServiceIcon from "../Components/ServiceIcon";
 import IconUploadField from "./Components/IconUploadField";
+import useToast from "./Components/useToast";
 import { serviceIconOptions } from "../data/ServiceIcons";
+import { HiPlus } from "react-icons/hi";
+
+const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+const maxImageSize = 5 * 1024 * 1024;
 
 const initialFormState = {
   title: "",
@@ -18,6 +23,7 @@ const initialFormState = {
 };
 
 export default function ServiceManagement() {
+  const showToast = useToast();
   const [services, setServices] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [currentServiceId, setCurrentServiceId] = useState(null);
@@ -26,7 +32,29 @@ export default function ServiceManagement() {
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [imageError, setImageError] = useState("");
+  const imagePreviewUrl = useRef("");
+
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl.current) {
+        URL.revokeObjectURL(imagePreviewUrl.current);
+      }
+    };
+  }, []);
+
+  const setSelectedImage = (file) => {
+    if (imagePreviewUrl.current) {
+      URL.revokeObjectURL(imagePreviewUrl.current);
+    }
+
+    const previewUrl = file ? URL.createObjectURL(file) : "";
+    imagePreviewUrl.current = previewUrl;
+    setImagePreview(previewUrl);
+    setImageFile(file);
+  };
 
   const loadServices = useCallback(async () => {
     setLoading(true);
@@ -74,6 +102,8 @@ export default function ServiceManagement() {
   const openCreate = () => {
     setCurrentServiceId(null);
     setFormData({ ...initialFormState, order: services.length });
+    setSelectedImage(null);
+    setImageError("");
     setError("");
     setShowModal(true);
   };
@@ -87,34 +117,71 @@ export default function ServiceManagement() {
       image: service.image || "",
       order: service.order ?? 0,
     });
+    setSelectedImage(null);
+    setImageError("");
     setError("");
     setShowModal(true);
   };
 
   const isCustomIcon = formData.icon.startsWith("data:image/");
 
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0] || null;
+    if (file && !allowedImageTypes.has(file.type)) {
+      setSelectedImage(null);
+      setImageError("Choose a JPEG, PNG, or WebP image.");
+      event.target.value = "";
+      return;
+    }
+    if (file && file.size > maxImageSize) {
+      setSelectedImage(null);
+      setImageError("Image must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    setSelectedImage(file);
+    setImageError("");
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!imageFile && !formData.image) {
+      setImageError("Choose an image to upload.");
+      return;
+    }
     setSubmitting(true);
     setError("");
-    setNotice("");
+    setImageError("");
 
     try {
-      if (currentServiceId === null) {
-        await createService(formData);
-        setNotice("Service created.");
+      const requestData = new FormData();
+      requestData.append("title", formData.title);
+      requestData.append("description", formData.description);
+      requestData.append("icon", formData.icon);
+      requestData.append("order", String(formData.order));
+      if (imageFile) {
+        requestData.append("image", imageFile);
       } else {
-        await updateService(currentServiceId, formData);
-        setNotice("Service updated.");
+        requestData.append("image", formData.image);
+      }
+
+      if (currentServiceId === null) {
+        await createService(requestData);
+        showToast("Service created.");
+      } else {
+        await updateService(currentServiceId, requestData);
+        showToast("Service updated.");
       }
 
       setShowModal(false);
       await loadServices();
     } catch (requestError) {
-      setError(
+      showToast(
         requestError instanceof Error
           ? requestError.message
           : "Could not save this service.",
+        "error",
       );
     } finally {
       setSubmitting(false);
@@ -128,17 +195,17 @@ export default function ServiceManagement() {
 
     setDeletingId(id);
     setError("");
-    setNotice("");
 
     try {
       await deleteService(id);
-      setNotice("Service deleted.");
+      showToast("Service deleted.");
       await loadServices();
     } catch (requestError) {
-      setError(
+      showToast(
         requestError instanceof Error
           ? requestError.message
           : "Could not delete this service.",
+        "error",
       );
     } finally {
       setDeletingId(null);
@@ -159,7 +226,7 @@ export default function ServiceManagement() {
           onClick={openCreate}
           className="btn btn-dark fw-semibold px-3"
         >
-          <i className="bi bi-plus-lg me-2" aria-hidden="true"></i>
+          <HiPlus className="me-2" aria-hidden="true" />
           Add New Service
         </button>
       </div>
@@ -169,12 +236,6 @@ export default function ServiceManagement() {
           {error}
         </div>
       )}
-      {notice && (
-        <div className="alert alert-success py-2" role="status">
-          {notice}
-        </div>
-      )}
-
       <div className="card border-0 shadow-sm rounded-3">
         <div className="card-body p-0">
           {loading ? (
@@ -351,19 +412,33 @@ export default function ServiceManagement() {
                         htmlFor="service-image"
                         className="form-label fw-semibold small text-secondary"
                       >
-                        Image URL
+                        Service Image
                       </label>
                       <input
                         id="service-image"
-                        type="url"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
                         className="form-control"
-                        value={formData.image}
-                        maxLength={2048}
-                        onChange={(event) =>
-                          setFormData({ ...formData, image: event.target.value })
-                        }
-                        required
+                        onChange={handleImageChange}
+                        required={!formData.image}
+                        aria-describedby="service-image-help"
                       />
+                      <div id="service-image-help" className="form-text">
+                        JPEG, PNG, or WebP; maximum size 5 MB.
+                      </div>
+                      {imageError && (
+                        <div className="invalid-feedback d-block" role="alert">
+                          {imageError}
+                        </div>
+                      )}
+                      {(imagePreview || formData.image) && (
+                        <img
+                          src={imagePreview || formData.image}
+                          alt="Service image preview"
+                          className="img-thumbnail mt-2"
+                          style={{ maxHeight: "180px", maxWidth: "100%" }}
+                        />
+                      )}
                     </div>
                     <div className="col-12">
                       <label
