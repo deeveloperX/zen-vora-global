@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   getAdminBlogs,
   createBlogPost,
@@ -60,12 +60,7 @@ export default function BlogManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null); // State for error handling
 
-  // Fetch blogs from MongoDB backend on component load
-  useEffect(() => {
-    fetchBlogs();
-  }, []);
-
-  const fetchBlogs = async () => {
+  const fetchBlogs = useCallback(async () => {
     try {
       const data = await getAdminBlogs();
       setBlogs(data);
@@ -75,7 +70,13 @@ export default function BlogManagement() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  // Fetch blogs from MongoDB backend on component load
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchBlogs();
+  }, [fetchBlogs]);
 
   // Modal & Form State
   const [showModal, setShowModal] = useState(false);

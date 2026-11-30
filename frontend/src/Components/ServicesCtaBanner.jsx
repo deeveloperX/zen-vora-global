@@ -1,4 +1,3 @@
-import { BsArrowRight } from 'react-icons/bs'
 const ServicesCtaBanner = () => {
     return (
         <section className="container py-4">
