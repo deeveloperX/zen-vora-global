@@ -11,6 +11,7 @@ import About from "./Pages/About";
 import Footer from "./Components/Footer";
 import TopBar from "./Components/TopBar";
 import Navbar from "./Components/Navbar";
+import ScrollToTop from "./Components/ScrollToTop";
 import Contact from "./Pages/Contact";
 import Blogs from "./Pages/Blogs";
 import BlogDetails from "./Pages/BlogDetails";
@@ -39,6 +40,7 @@ function Layout() {
 
   return (
     <>
+      <ScrollToTop />
       {!hideGlobalElements && <TopBar />}
       {!hideGlobalElements && <Navbar />}
 
