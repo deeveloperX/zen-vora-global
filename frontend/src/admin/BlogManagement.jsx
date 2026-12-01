@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   getAdminBlogs,
   createBlogPost,
@@ -7,8 +7,10 @@ import {
 } from "../api/blogs";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
+import ConfirmDeleteModal from "./Components/ConfirmDeleteModal";
+import AdminTableSkeleton from "./Components/AdminTableSkeleton";
 import useToast from "./Components/useToast";
-import { HiPlus } from "react-icons/hi";
+import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
 
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const maxImageSize = 5 * 1024 * 1024;
@@ -60,12 +62,7 @@ export default function BlogManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null); // State for error handling
 
-  // Fetch blogs from MongoDB backend on component load
-  useEffect(() => {
-    fetchBlogs();
-  }, []);
-
-  const fetchBlogs = async () => {
+  const fetchBlogs = useCallback(async () => {
     try {
       const data = await getAdminBlogs();
       setBlogs(data);
@@ -75,12 +72,20 @@ export default function BlogManagement() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  // Fetch blogs from MongoDB backend on component load
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchBlogs();
+  }, [fetchBlogs]);
 
   // Modal & Form State
   const [showModal, setShowModal] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [currentBlogId, setCurrentBlogId] = useState(null);
+  const [blogToDelete, setBlogToDelete] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   const initialFormState = {
     title: "",
@@ -242,32 +247,37 @@ export default function BlogManagement() {
   };
 
   // Delete blog post from Backend
-  const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this blog post?"))
-      return;
+  const confirmDelete = async () => {
+    if (!blogToDelete) return;
+    setDeletingId(blogToDelete._id);
+
     try {
-      await deleteBlogPost(id);
+      await deleteBlogPost(blogToDelete._id);
+      setBlogToDelete(null);
       showToast("Blog post deleted.");
-      fetchBlogs(); // Refresh list from server
+      await fetchBlogs();
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Failed to delete blog post.",
         "error",
       );
+    } finally {
+      setDeletingId(null);
     }
   };
 
   return (
     <div className="container-fluid p-0">
       {/* Header section with Create Button */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <h2 className="fw-bold text-dark mb-1">Blog Management</h2>
+      <div className="admin-page-header d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div className="admin-page-header-copy">
+          <h1 className="h3 fw-bold text-dark mb-1">Blog Management</h1>
           <p className="text-muted small mb-0">
             Create, edit, and delete your website blog posts.
           </p>
         </div>
         <button
+          type="button"
           onClick={handleOpenCreate}
           className="btn btn-dark fw-semibold px-3"
         >
@@ -285,9 +295,7 @@ export default function BlogManagement() {
       <div className="card border-0 shadow-sm rounded-3">
         <div className="card-body p-0">
           {loading ? (
-            <div className="text-center py-5">
-              <p className="text-muted mb-0">Loading blog posts...</p>
-            </div>
+            <AdminTableSkeleton type="blogs" />
           ) : blogs.length === 0 ? (
             <div className="text-center py-5">
               <p className="text-muted mb-0">
@@ -295,7 +303,12 @@ export default function BlogManagement() {
               </p>
             </div>
           ) : (
-            <div className="table-responsive">
+            <div
+              className="table-responsive admin-table-responsive"
+              role="region"
+              aria-label="Blog management table"
+              tabIndex={0}
+            >
               <table className="table table-hover align-middle mb-0">
                 <thead className="table-light text-secondary small uppercase">
                   <tr>
@@ -331,16 +344,23 @@ export default function BlogManagement() {
                       </td>
                       <td className="text-end pe-4">
                         <button
+                          type="button"
                           onClick={() => handleOpenEdit(blog)}
-                          className="btn btn-sm btn-outline-secondary me-2 px-2 py-1"
+                          className="btn btn-sm border-0 bg-transparent text-secondary me-2 p-1"
+                          aria-label={`Edit ${blog.title}`}
+                          title={`Edit ${blog.title}`}
                         >
-                          Edit
+                          <HiPencil className="fs-5" aria-hidden="true" />
                         </button>
                         <button
-                          onClick={() => handleDelete(blog._id)}
-                          className="btn btn-sm btn-outline-danger px-2 py-1"
+                          type="button"
+                          onClick={() => setBlogToDelete(blog)}
+                          className="btn btn-sm border-0 bg-transparent text-danger p-1"
+                          disabled={deletingId === blog._id}
+                          aria-label={`Delete ${blog.title}`}
+                          title={`Delete ${blog.title}`}
                         >
-                          Delete
+                          <HiTrash className="fs-5" aria-hidden="true" />
                         </button>
                       </td>
                     </tr>
@@ -351,6 +371,16 @@ export default function BlogManagement() {
           )}
         </div>
       </div>
+
+      {blogToDelete && (
+        <ConfirmDeleteModal
+          itemName={blogToDelete.title}
+          itemType="blog post"
+          isDeleting={deletingId === blogToDelete._id}
+          onCancel={() => setBlogToDelete(null)}
+          onConfirm={confirmDelete}
+        />
+      )}
 
       {/* Create / Edit Modal */}
       {showModal && (

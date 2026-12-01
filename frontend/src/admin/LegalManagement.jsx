@@ -3,6 +3,8 @@ import { useBeforeUnload, useBlocker } from "react-router";
 import { HiPlus, HiTrash } from "react-icons/hi";
 import { getLegalDocBySlug, updateLegalDoc } from "../api/legal";
 import useToast from "./Components/useToast";
+import ConfirmDeleteModal from "./Components/ConfirmDeleteModal";
+import { LegalManagementSkeleton } from "./Components/AdminPageSkeletons";
 
 const emptySectionForm = {
   title: "",
@@ -37,6 +39,7 @@ export default function LegalManagement() {
   const [saving, setSaving] = useState(false);
   const [pendingDocument, setPendingDocument] = useState(null);
   const [showSectionModal, setShowSectionModal] = useState(false);
+  const [sectionToDelete, setSectionToDelete] = useState(null);
   const [newSection, setNewSection] = useState(emptySectionForm);
   const [sectionFormError, setSectionFormError] = useState("");
   const lastSectionRef = useRef(null);
@@ -184,11 +187,18 @@ export default function LegalManagement() {
     showToast("Section added and saved.");
   };
 
-  const removeSection = async (index) => {
+  const confirmRemoveSection = async () => {
+    if (!sectionToDelete) {
+      return;
+    }
+
     const saved = await saveSections(
-      document.sections.filter((_, sectionIndex) => sectionIndex !== index),
+      document.sections.filter(
+        (_, sectionIndex) => sectionIndex !== sectionToDelete.index,
+      ),
     );
     if (saved) {
+      setSectionToDelete(null);
       showToast("Section deleted and saved.");
     }
   };
@@ -292,14 +302,7 @@ export default function LegalManagement() {
   };
 
   if (loading) {
-    return (
-      <div className="container-fluid p-4 text-center">
-        <div className="spinner-border text-dark" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-        <p className="text-muted mt-2 small">Loading legal documents...</p>
-      </div>
-    );
+    return <LegalManagementSkeleton />;
   }
 
   if (!document) {
@@ -314,18 +317,20 @@ export default function LegalManagement() {
 
   return (
     <div className="container-fluid p-0">
-      <div className="mb-4">
-        <p className="text-uppercase text-secondary small fw-bold mb-1">
-          Website content
-        </p>
-        <h1 className="h3 fw-bold text-dark mb-1">Legal documents</h1>
-        <p className="text-muted small mb-0">
-          Section additions and deletions save automatically. Use Save document
-          for other edits.
-        </p>
+      <div className="admin-page-header admin-page-header-simple mb-4">
+        <div className="admin-page-header-copy">
+          <p className="text-uppercase text-secondary small fw-bold mb-1">
+            Website content
+          </p>
+          <h1 className="h3 fw-bold text-dark mb-1">Legal documents</h1>
+          <p className="text-muted small mb-0">
+            Section additions and deletions save automatically. Use Save
+            document for other edits.
+          </p>
+        </div>
       </div>
 
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom mb-4">
+      <div className="admin-section-header d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom mb-4">
         <div
           className="nav nav-tabs border-0"
           role="tablist"
@@ -461,7 +466,9 @@ export default function LegalManagement() {
                   <button
                     type="button"
                     className="btn btn-sm btn-outline-danger mt-4"
-                    onClick={() => removeSection(index)}
+                    onClick={() =>
+                      setSectionToDelete({ index, title: section.title })
+                    }
                     disabled={saving}
                     aria-label={`Remove ${section.title}`}
                   >
@@ -516,6 +523,16 @@ export default function LegalManagement() {
           </button>
         </div>
       </form>
+
+      {sectionToDelete && (
+        <ConfirmDeleteModal
+          itemName={sectionToDelete.title}
+          itemType="legal section"
+          isDeleting={saving}
+          onCancel={() => setSectionToDelete(null)}
+          onConfirm={confirmRemoveSection}
+        />
+      )}
 
       {showSectionModal && (
         <div

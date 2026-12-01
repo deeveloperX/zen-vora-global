@@ -1,4 +1,5 @@
 import useFaqs from "../hooks/useFaqs";
+import { FaqsSkeleton } from "./LoadingSkeletons";
 
 const Faqs = () => {
   const { faqs, loading, error } = useFaqs();
@@ -12,11 +13,7 @@ const Faqs = () => {
         </p>
       </div>
 
-      {loading && (
-        <p className="text-muted text-center" role="status">
-          Loading FAQs...
-        </p>
-      )}
+      {loading && <FaqsSkeleton />}
       {error && (
         <p className="text-danger text-center" role="alert">
           {error}

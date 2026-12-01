@@ -50,7 +50,11 @@ const Navbar = () => {
                                 </Link>
                                 <ul className="dropdown-menu nav-custom-dropdown">
                                     {servicesLoading ? (
-                                        <li><span className="dropdown-item-text text-muted">Loading services...</span></li>
+                                        <li className="px-3 py-2" role="status" aria-label="Loading services">
+                                            <span className="visually-hidden">Loading services...</span>
+                                            <span className="skeleton-line mb-2" aria-hidden="true" />
+                                            <span className="skeleton-line" style={{ width: "68%" }} aria-hidden="true" />
+                                        </li>
                                     ) : servicesError ? (
                                         <li><span className="dropdown-item-text text-danger">{servicesError}</span></li>
                                     ) : services.length === 0 ? (

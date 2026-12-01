@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { BsCheckCircleFill } from "react-icons/bs";
 import { getLegalDocBySlug } from "../api/legal";
+import { LegalDocumentSkeleton } from "../Components/LoadingSkeletons";
 
 const TermsConditions = () => {
   const [termsData, setTermsData] = useState(null);
@@ -24,14 +25,7 @@ const TermsConditions = () => {
   }, []);
 
   if (loading) {
-    return (
-      <div className="bg-light py-5 text-center">
-        <div className="spinner-border text-dark" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-        <p className="text-muted mt-2 small">Loading terms &amp; conditions...</p>
-      </div>
-    );
+    return <LegalDocumentSkeleton backgroundClass="bg-light" />;
   }
 
   if (error || !termsData) {

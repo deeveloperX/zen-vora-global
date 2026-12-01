@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { BsCheckCircleFill } from "react-icons/bs";
 import { getLegalDocBySlug } from "../api/legal";
+import { LegalDocumentSkeleton } from "../Components/LoadingSkeletons";
 
 const PrivacyPolicy = () => {
   const [privacyData, setPrivacyData] = useState(null);
@@ -24,14 +25,7 @@ const PrivacyPolicy = () => {
   }, []);
 
   if (loading) {
-    return (
-      <div className="bg-white py-5 text-center">
-        <div className="spinner-border text-dark" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-        <p className="text-muted mt-2 small">Loading privacy policy...</p>
-      </div>
-    );
+    return <LegalDocumentSkeleton />;
   }
 
   if (error || !privacyData) {

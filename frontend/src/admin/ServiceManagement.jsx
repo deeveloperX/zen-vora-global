@@ -7,9 +7,11 @@ import {
 } from "../api/services";
 import ServiceIcon from "../Components/ServiceIcon";
 import IconUploadField from "./Components/IconUploadField";
+import ConfirmDeleteModal from "./Components/ConfirmDeleteModal";
+import AdminTableSkeleton from "./Components/AdminTableSkeleton";
 import useToast from "./Components/useToast";
 import { serviceIconOptions } from "../data/ServiceIcons";
-import { HiPlus } from "react-icons/hi";
+import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
 
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const maxImageSize = 5 * 1024 * 1024;
@@ -31,6 +33,7 @@ export default function ServiceManagement() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [serviceToDelete, setServiceToDelete] = useState(null);
   const [error, setError] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
@@ -188,16 +191,15 @@ export default function ServiceManagement() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this service?")) {
-      return;
-    }
+  const confirmDelete = async () => {
+    if (!serviceToDelete) return;
 
-    setDeletingId(id);
+    setDeletingId(serviceToDelete._id);
     setError("");
 
     try {
-      await deleteService(id);
+      await deleteService(serviceToDelete._id);
+      setServiceToDelete(null);
       showToast("Service deleted.");
       await loadServices();
     } catch (requestError) {
@@ -214,8 +216,8 @@ export default function ServiceManagement() {
 
   return (
     <div className="container-fluid p-0">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
+      <div className="admin-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div className="admin-page-header-copy">
           <h1 className="h3 fw-bold text-dark mb-1">Services Management</h1>
           <p className="text-muted small mb-0">
             Add, configure, and manage your offered business services.
@@ -239,9 +241,7 @@ export default function ServiceManagement() {
       <div className="card border-0 shadow-sm rounded-3">
         <div className="card-body p-0">
           {loading ? (
-            <p className="text-center text-muted py-5 mb-0" role="status">
-              Loading services...
-            </p>
+            <AdminTableSkeleton type="services" />
           ) : services.length === 0 ? (
             <div className="text-center py-5">
               <p className="text-muted mb-0">
@@ -249,7 +249,12 @@ export default function ServiceManagement() {
               </p>
             </div>
           ) : (
-            <div className="table-responsive">
+            <div
+              className="table-responsive admin-table-responsive"
+              role="region"
+              aria-label="Service management table"
+              tabIndex={0}
+            >
               <table className="table table-hover align-middle mb-0">
                 <thead className="table-light text-secondary small text-uppercase">
                   <tr>
@@ -280,17 +285,21 @@ export default function ServiceManagement() {
                         <button
                           type="button"
                           onClick={() => openEdit(service)}
-                          className="btn btn-sm btn-outline-secondary me-2 px-2 py-1"
+                          className="btn btn-sm border-0 bg-transparent text-secondary me-2 p-1"
+                          aria-label={`Edit ${service.title}`}
+                          title={`Edit ${service.title}`}
                         >
-                          Edit
+                          <HiPencil className="fs-5" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDelete(service._id)}
-                          className="btn btn-sm btn-outline-danger px-2 py-1"
+                          onClick={() => setServiceToDelete(service)}
+                          className="btn btn-sm border-0 bg-transparent text-danger p-1"
                           disabled={deletingId === service._id}
+                          aria-label={`Delete ${service.title}`}
+                          title={`Delete ${service.title}`}
                         >
-                          {deletingId === service._id ? "Deleting..." : "Delete"}
+                          <HiTrash className="fs-5" aria-hidden="true" />
                         </button>
                       </td>
                     </tr>
@@ -301,6 +310,16 @@ export default function ServiceManagement() {
           )}
         </div>
       </div>
+
+      {serviceToDelete && (
+        <ConfirmDeleteModal
+          itemName={serviceToDelete.title}
+          itemType="service"
+          isDeleting={deletingId === serviceToDelete._id}
+          onCancel={() => setServiceToDelete(null)}
+          onConfirm={confirmDelete}
+        />
+      )}
 
       {showModal && (
         <div

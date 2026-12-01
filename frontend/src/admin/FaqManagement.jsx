@@ -6,7 +6,9 @@ import {
   updateFaq,
 } from "../api/faqs";
 import useToast from "./Components/useToast";
-import { HiPlus } from "react-icons/hi";
+import ConfirmDeleteModal from "./Components/ConfirmDeleteModal";
+import AdminTableSkeleton from "./Components/AdminTableSkeleton";
+import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
 
 const emptyFaq = {
   question: "",
@@ -24,6 +26,8 @@ export default function FaqManagement() {
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [faqToDelete, setFaqToDelete] = useState(null);
   const [error, setError] = useState("");
 
   const loadFaqs = useCallback(async () => {
@@ -117,12 +121,14 @@ export default function FaqManagement() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this FAQ?")) return;
+  const confirmDelete = async () => {
+    if (!faqToDelete) return;
     setError("");
+    setDeletingId(faqToDelete._id);
 
     try {
-      await deleteFaq(id);
+      await deleteFaq(faqToDelete._id);
+      setFaqToDelete(null);
       showToast("FAQ deleted.");
       await loadFaqs();
     } catch (requestError) {
@@ -132,13 +138,15 @@ export default function FaqManagement() {
           : "Could not delete this FAQ.",
         "error",
       );
+    } finally {
+      setDeletingId(null);
     }
   };
 
   return (
     <div className="container-fluid p-0">
-      <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-        <div>
+      <div className="admin-page-header d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div className="admin-page-header-copy">
           <p className="text-uppercase text-secondary small fw-bold mb-1">
             Website content
           </p>
@@ -167,38 +175,46 @@ export default function FaqManagement() {
       <div className="d-flex flex-wrap gap-3 mb-3">
         <div className="border-start border-3 border-warning ps-3">
           <span className="text-muted small d-block">Total questions</span>
-          <strong className="fs-5">{faqs.length}</strong>
+          {loading ? (
+            <span className="skeleton-stat" aria-hidden="true" />
+          ) : (
+            <strong className="fs-5">{faqs.length}</strong>
+          )}
         </div>
         <div className="border-start border-3 border-success ps-3">
           <span className="text-muted small d-block">Published</span>
-          <strong className="fs-5">
-            {faqs.filter((faq) => faq.isPublished).length}
-          </strong>
+          {loading ? (
+            <span className="skeleton-stat" aria-hidden="true" />
+          ) : (
+            <strong className="fs-5">
+              {faqs.filter((faq) => faq.isPublished).length}
+            </strong>
+          )}
         </div>
       </div>
 
       <div className="card border-0 shadow-sm rounded-3">
-        <div className="table-responsive">
-          <table className="table table-hover align-middle mb-0">
-            <thead className="table-light text-secondary small">
-              <tr>
-                <th className="py-3 ps-4">Question</th>
-                <th className="py-3">Answer</th>
-                <th className="py-3">Order</th>
-                <th className="py-3">Status</th>
-                <th className="py-3 text-end pe-4">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading && (
+        {loading ? (
+          <AdminTableSkeleton type="faqs" />
+        ) : (
+          <div
+            className="table-responsive admin-table-responsive"
+            role="region"
+            aria-label="FAQ management table"
+            tabIndex={0}
+          >
+            <table className="table table-hover align-middle mb-0">
+              <thead className="table-light text-secondary small">
                 <tr>
-                  <td colSpan="5" className="text-center text-muted py-5">
-                    Loading FAQs...
-                  </td>
+                  <th className="py-3 ps-4">Question</th>
+                  <th className="py-3">Answer</th>
+                  <th className="py-3">Order</th>
+                  <th className="py-3">Status</th>
+                  <th className="py-3 text-end pe-4">Actions</th>
                 </tr>
-              )}
-              {!loading &&
-                faqs.map((faq) => (
+              </thead>
+              <tbody>
+                {faqs.map((faq) => (
                   <tr key={faq._id}>
                     <td
                       className="ps-4 fw-semibold"
@@ -228,34 +244,48 @@ export default function FaqManagement() {
                     <td className="text-end pe-4 text-nowrap">
                       <button
                         type="button"
-                        className="btn btn-sm btn-outline-secondary me-2"
+                        className="btn btn-sm border-0 bg-transparent text-secondary me-2 p-1"
                         onClick={() => openEdit(faq)}
                         aria-label={`Edit ${faq.question}`}
+                        title={`Edit ${faq.question}`}
                       >
-                        Edit
+                        <HiPencil className="fs-5" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
-                        className="btn btn-sm btn-outline-danger"
-                        onClick={() => handleDelete(faq._id)}
+                        className="btn btn-sm border-0 bg-transparent text-danger p-1"
+                        onClick={() => setFaqToDelete(faq)}
+                        disabled={deletingId === faq._id}
                         aria-label={`Delete ${faq.question}`}
+                        title={`Delete ${faq.question}`}
                       >
-                        Delete
+                        <HiTrash className="fs-5" aria-hidden="true" />
                       </button>
                     </td>
                   </tr>
                 ))}
-              {!loading && faqs.length === 0 && (
-                <tr>
-                  <td colSpan="5" className="text-center text-muted py-5">
-                    No FAQs yet. Add the first question to get started.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                {faqs.length === 0 && (
+                  <tr>
+                    <td colSpan="5" className="text-center text-muted py-5">
+                      No FAQs yet. Add the first question to get started.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
+
+      {faqToDelete && (
+        <ConfirmDeleteModal
+          itemName={faqToDelete.question}
+          itemType="FAQ"
+          isDeleting={deletingId === faqToDelete._id}
+          onCancel={() => setFaqToDelete(null)}
+          onConfirm={confirmDelete}
+        />
+      )}
 
       {showModal && (
         <div

@@ -2,10 +2,6 @@ import {
   BsEnvelope,
   BsTelephone,
   BsGeoAlt,
-  BsFacebook,
-  BsLinkedin,
-  BsTwitterX,
-  BsInstagram,
 } from "react-icons/bs";
 import Logo from "../assets/android-chrome-192x192.png";
 import { Link } from "react-router";

@@ -16,6 +16,7 @@ export default function AdminLogin() {
     if (location.state?.logout) {
       localStorage.removeItem('token');
       localStorage.removeItem('userRole');
+      localStorage.removeItem('adminName');
       navigate('/admin', { replace: true, state: null });
     }
   }, [location.state, navigate]);
@@ -31,7 +32,7 @@ export default function AdminLogin() {
           search: requestedPath.search || '',
           hash: requestedPath.hash || '',
         }
-      : '/dashboard/blogs';
+      : '/dashboard';
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -62,6 +63,9 @@ export default function AdminLogin() {
       }
 
       localStorage.setItem('token', data.token);
+      if (typeof data.user.name === 'string') {
+        localStorage.setItem('adminName', data.user.name);
+      }
       navigate(returnTo, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed. Please try again.');

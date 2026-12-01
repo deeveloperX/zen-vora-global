@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import { getPublicBlogs } from "../api/blogs";
+import { BlogCardsSkeleton } from "../Components/LoadingSkeletons";
 
 const Blogs = () => {
   const [posts, setPosts] = useState([]);
@@ -43,9 +44,7 @@ const Blogs = () => {
 
         {/* Blog Cards Grid */}
         {loading ? (
-          <div className="text-center py-5">
-            <p className="text-muted">Loading articles...</p>
-          </div>
+          <BlogCardsSkeleton />
         ) : error ? (
           <div className="text-center py-5">
             <p className="text-danger" role="alert">{error}</p>
