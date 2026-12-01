@@ -8,7 +8,7 @@ import {
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import useToast from "./Components/useToast";
-import { HiPlus } from "react-icons/hi";
+import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
 
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const maxImageSize = 5 * 1024 * 1024;
@@ -261,14 +261,15 @@ export default function BlogManagement() {
   return (
     <div className="container-fluid p-0">
       {/* Header section with Create Button */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <h2 className="fw-bold text-dark mb-1">Blog Management</h2>
+      <div className="admin-page-header d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div className="admin-page-header-copy">
+          <h1 className="h3 fw-bold text-dark mb-1">Blog Management</h1>
           <p className="text-muted small mb-0">
             Create, edit, and delete your website blog posts.
           </p>
         </div>
         <button
+          type="button"
           onClick={handleOpenCreate}
           className="btn btn-dark fw-semibold px-3"
         >
@@ -296,7 +297,12 @@ export default function BlogManagement() {
               </p>
             </div>
           ) : (
-            <div className="table-responsive">
+            <div
+              className="table-responsive admin-table-responsive"
+              role="region"
+              aria-label="Blog management table"
+              tabIndex={0}
+            >
               <table className="table table-hover align-middle mb-0">
                 <thead className="table-light text-secondary small uppercase">
                   <tr>
@@ -332,16 +338,22 @@ export default function BlogManagement() {
                       </td>
                       <td className="text-end pe-4">
                         <button
+                          type="button"
                           onClick={() => handleOpenEdit(blog)}
-                          className="btn btn-sm btn-outline-secondary me-2 px-2 py-1"
+                          className="btn btn-sm border-0 bg-transparent text-secondary me-2 p-1"
+                          aria-label={`Edit ${blog.title}`}
+                          title={`Edit ${blog.title}`}
                         >
-                          Edit
+                          <HiPencil className="fs-5" aria-hidden="true" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleDelete(blog._id)}
-                          className="btn btn-sm btn-outline-danger px-2 py-1"
+                          className="btn btn-sm border-0 bg-transparent text-danger p-1"
+                          aria-label={`Delete ${blog.title}`}
+                          title={`Delete ${blog.title}`}
                         >
-                          Delete
+                          <HiTrash className="fs-5" aria-hidden="true" />
                         </button>
                       </td>
                     </tr>

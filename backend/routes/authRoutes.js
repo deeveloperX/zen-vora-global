@@ -82,13 +82,23 @@ router.post('/login', async (req, res) => {
 });
 
 // Verify the current admin session
-router.get('/me', verifyAdmin, (req, res) => {
-  res.json({
-    user: {
-      id: req.user.id,
-      role: req.user.role
+router.get('/me', verifyAdmin, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select('name role');
+    if (!user || user.role !== 'admin') {
+      return res.status(401).json({ message: 'Admin account not found' });
     }
-  });
+
+    res.json({
+      user: {
+        id: user._id,
+        name: user.name,
+        role: user.role
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Unable to verify admin session', error: error.message });
+  }
 });
 
 // -------------------------------------------------------------

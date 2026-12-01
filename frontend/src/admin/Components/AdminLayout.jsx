@@ -6,6 +6,7 @@ import { AUTH_API_URL } from "../authApi";
 
 export default function AdminLayout() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [adminName, setAdminName] = useState("");
   const [sessionStatus, setSessionStatus] = useState(() =>
     localStorage.getItem("token") ? "checking" : "unauthenticated",
   );
@@ -47,7 +48,14 @@ export default function AdminLayout() {
           return;
         }
 
-        if (active) setSessionStatus("authenticated");
+        if (active) {
+          setAdminName(
+            typeof data.user.name === "string"
+              ? data.user.name
+              : localStorage.getItem("adminName") || "",
+          );
+          setSessionStatus("authenticated");
+        }
       } catch {
         if (active) setSessionStatus("error");
       }
@@ -124,14 +132,17 @@ export default function AdminLayout() {
 
   return (
     <ToastProvider>
-      <div className="d-flex min-vh-100 bg-light">
+      <div
+        className={`admin-layout-shell d-flex min-vh-100 bg-light ${isSidebarCollapsed ? "sidebar-collapsed" : "sidebar-expanded"}`}
+      >
         <AdminSidebar
           isCollapsed={isSidebarCollapsed}
           toggleSidebar={toggleSidebar}
+          adminName={adminName}
         />
 
         <div
-          className="flex-grow-1 d-flex flex-column"
+          className="admin-layout-content flex-grow-1 d-flex flex-column"
           style={{ marginLeft: isSidebarCollapsed ? "80px" : "280px" }}
         >
           <main className="p-4 flex-grow-1">

@@ -6,112 +6,83 @@ import {
   HiShieldCheck,
 } from "react-icons/hi";
 
+const modules = [
+  {
+    title: "Blog Posts",
+    category: "Content",
+    description: "Create, update, and publish articles and announcements.",
+    action: "Manage blogs",
+    path: "/dashboard/blogs",
+    icon: HiDocumentText,
+    variant: "content",
+  },
+  {
+    title: "Services",
+    category: "Offerings",
+    description: "Keep your service offerings and descriptions up to date.",
+    action: "Manage services",
+    path: "/dashboard/services",
+    icon: HiCog,
+    variant: "services",
+  },
+  {
+    title: "Legal Documents",
+    category: "Compliance",
+    description: "Review and update your privacy policy and terms.",
+    action: "Manage legal",
+    path: "/dashboard/legal",
+    icon: HiShieldCheck,
+    variant: "compliance",
+  },
+];
+
 export default function DashboardHome() {
   return (
     <div className="container-fluid px-0">
-      {/* Modern Welcome Header */}
-      <div className="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
+      <div className="admin-page-header d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div className="admin-page-header-copy">
           <h2 className="fw-bold text-dark mb-1">Dashboard Overview</h2>
           <p className="text-muted small mb-0">
             Welcome back, Admin. Here is a quick snapshot of your CMS modules.
           </p>
         </div>
-        <span className="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold">
+        <span className="admin-page-badge badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold">
           <HiShieldCheck className="me-1" aria-hidden="true" /> Secure Session
           Active
         </span>
       </div>
 
-      {/* Grid of Modules */}
       <div className="row g-4 mb-4">
-        {/* Blog Card */}
-        <div className="col-12 col-md-6 col-xl-4">
-          <div className="card border-0 shadow-sm rounded-4 h-100 hover-shadow transition">
-            <div className="card-body p-4 d-flex flex-column justify-content-between">
-              <div>
-                <div className="d-flex align-items-center justify-content-between mb-3">
-                  <div className="bg-primary bg-opacity-10 text-primary p-3 rounded-4 fs-4 d-flex align-items-center justify-content-center">
-                    <HiDocumentText />
+        {modules.map(({ title, category, description, action, path, icon: Icon, variant }) => (
+          <div className="col-12 col-md-6 col-xl-4" key={path}>
+            <article className={`admin-module-card admin-module-card--${variant} card h-100`}>
+              <div className="card-body d-flex flex-column p-4">
+                <div className="admin-module-heading d-flex align-items-center gap-3 mb-3">
+                  <div className="admin-module-icon">
+                    <Icon aria-hidden="true" />
                   </div>
-                  <span className="badge bg-light text-secondary border">
-                    Content
-                  </span>
-                </div>
-                <h5 className="fw-bold text-dark mb-1">Blog Posts</h5>
-                <p className="text-muted small mb-4">
-                  Manage, publish, and edit articles and announcements for your
-                  visitors.
-                </p>
-              </div>
-              <Link
-                to="/dashboard/blogs"
-                className="btn btn-outline-primary w-100 fw-semibold rounded-3 py-2"
-              >
-                Manage Blogs <HiArrowRight className="ms-2" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Services Card */}
-        <div className="col-12 col-md-6 col-xl-4">
-          <div className="card border-0 shadow-sm rounded-4 h-100 hover-shadow transition">
-            <div className="card-body p-4 d-flex flex-column justify-content-between">
-              <div>
-                <div className="d-flex align-items-center justify-content-between mb-3">
-                  <div className="bg-success bg-opacity-10 text-success p-3 rounded-4 fs-4 d-flex align-items-center justify-content-center">
-                    <HiCog />
+                  <div className="admin-module-copy">
+                    <h3 className="admin-module-title mb-1">{title}</h3>
+                    <span className="admin-module-category">{category}</span>
                   </div>
-                  <span className="badge bg-light text-secondary border">
-                    Offerings
-                  </span>
                 </div>
-                <h5 className="fw-bold text-dark mb-1">Services</h5>
-                <p className="text-muted small mb-4">
-                  Update business solutions, package descriptions, pricing, and
-                  features.
+                <p className="admin-module-description text-muted mb-4">
+                  {description}
                 </p>
-              </div>
-              <Link
-                to="/dashboard/services"
-                className="btn btn-outline-success w-100 fw-semibold rounded-3 py-2"
-              >
-                Manage Services{" "}
-                <HiArrowRight className="ms-2" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Legal Documents Card */}
-        <div className="col-12 col-md-6 col-xl-4">
-          <div className="card border-0 shadow-sm rounded-4 h-100 hover-shadow transition">
-            <div className="card-body p-4 d-flex flex-column justify-content-between">
-              <div>
-                <div className="d-flex align-items-center justify-content-between mb-3">
-                  <div className="bg-warning bg-opacity-10 text-warning p-3 rounded-4 fs-4 d-flex align-items-center justify-content-center">
-                    <HiShieldCheck />
-                  </div>
-                  <span className="badge bg-light text-secondary border">
-                    Compliance
+                <Link
+                  to={path}
+                  className="admin-module-action mt-auto"
+                  aria-label={action}
+                >
+                  <span>{action}</span>
+                  <span className="admin-module-action-icon">
+                    <HiArrowRight aria-hidden="true" />
                   </span>
-                </div>
-                <h5 className="fw-bold text-dark mb-1">Legal Documents</h5>
-                <p className="text-muted small mb-4">
-                  Review and modify terms and conditions, privacy policies, and
-                  agreements.
-                </p>
+                </Link>
               </div>
-              <Link
-                to="/dashboard/legal"
-                className="btn btn-outline-warning text-dark w-100 fw-semibold rounded-3 py-2"
-              >
-                Manage Legal <HiArrowRight className="ms-2" aria-hidden="true" />
-              </Link>
-            </div>
+            </article>
           </div>
-        </div>
+        ))}
       </div>
     </div>
   );

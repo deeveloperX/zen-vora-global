@@ -8,7 +8,7 @@ import {
 } from "../api/highlights";
 import IconUploadField from "./Components/IconUploadField";
 import useToast from "./Components/useToast";
-import { HiPencil, HiPlus } from "react-icons/hi";
+import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
 
 export default function HighlightsManagement() {
   const showToast = useToast();
@@ -107,8 +107,8 @@ export default function HighlightsManagement() {
 
   return (
     <div className="container-fluid p-0">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
+      <div className="admin-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div className="admin-page-header-copy">
           <p className="text-uppercase text-secondary small fw-bold mb-1">
             Website content
           </p>
@@ -159,21 +159,22 @@ export default function HighlightsManagement() {
                   </div>
                   <button
                     type="button"
-                    className="btn btn-sm btn-outline-secondary"
+                    className="btn btn-sm border-0 bg-transparent text-secondary p-1"
                     onClick={() => openEdit(highlight)}
                     aria-label={`Edit ${highlight.title}`}
+                    title={`Edit ${highlight.title}`}
                   >
-                    <HiPencil className="me-sm-1" aria-hidden="true" />
-                    <span className="d-none d-sm-inline">Edit</span>
+                    <HiPencil className="fs-5" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
-                    className="btn btn-sm btn-outline-danger"
+                    className="btn btn-sm border-0 bg-transparent text-danger p-1"
                     onClick={() => handleDelete(highlight)}
                     disabled={deletingId === highlight.id}
                     aria-label={`Delete ${highlight.title}`}
+                    title={`Delete ${highlight.title}`}
                   >
-                    {deletingId === highlight.id ? "Deleting..." : "Delete"}
+                    <HiTrash className="fs-5" aria-hidden="true" />
                   </button>
                 </div>
               </div>

@@ -314,18 +314,20 @@ export default function LegalManagement() {
 
   return (
     <div className="container-fluid p-0">
-      <div className="mb-4">
-        <p className="text-uppercase text-secondary small fw-bold mb-1">
-          Website content
-        </p>
-        <h1 className="h3 fw-bold text-dark mb-1">Legal documents</h1>
-        <p className="text-muted small mb-0">
-          Section additions and deletions save automatically. Use Save document
-          for other edits.
-        </p>
+      <div className="admin-page-header admin-page-header-simple mb-4">
+        <div className="admin-page-header-copy">
+          <p className="text-uppercase text-secondary small fw-bold mb-1">
+            Website content
+          </p>
+          <h1 className="h3 fw-bold text-dark mb-1">Legal documents</h1>
+          <p className="text-muted small mb-0">
+            Section additions and deletions save automatically. Use Save
+            document for other edits.
+          </p>
+        </div>
       </div>
 
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom mb-4">
+      <div className="admin-section-header d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom mb-4">
         <div
           className="nav nav-tabs border-0"
           role="tablist"

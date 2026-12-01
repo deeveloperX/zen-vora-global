@@ -9,7 +9,7 @@ import ServiceIcon from "../Components/ServiceIcon";
 import IconUploadField from "./Components/IconUploadField";
 import useToast from "./Components/useToast";
 import { serviceIconOptions } from "../data/ServiceIcons";
-import { HiPlus } from "react-icons/hi";
+import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
 
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const maxImageSize = 5 * 1024 * 1024;
@@ -214,8 +214,8 @@ export default function ServiceManagement() {
 
   return (
     <div className="container-fluid p-0">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
+      <div className="admin-page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div className="admin-page-header-copy">
           <h1 className="h3 fw-bold text-dark mb-1">Services Management</h1>
           <p className="text-muted small mb-0">
             Add, configure, and manage your offered business services.
@@ -249,7 +249,12 @@ export default function ServiceManagement() {
               </p>
             </div>
           ) : (
-            <div className="table-responsive">
+            <div
+              className="table-responsive admin-table-responsive"
+              role="region"
+              aria-label="Service management table"
+              tabIndex={0}
+            >
               <table className="table table-hover align-middle mb-0">
                 <thead className="table-light text-secondary small text-uppercase">
                   <tr>
@@ -280,17 +285,21 @@ export default function ServiceManagement() {
                         <button
                           type="button"
                           onClick={() => openEdit(service)}
-                          className="btn btn-sm btn-outline-secondary me-2 px-2 py-1"
+                          className="btn btn-sm border-0 bg-transparent text-secondary me-2 p-1"
+                          aria-label={`Edit ${service.title}`}
+                          title={`Edit ${service.title}`}
                         >
-                          Edit
+                          <HiPencil className="fs-5" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDelete(service._id)}
-                          className="btn btn-sm btn-outline-danger px-2 py-1"
+                          className="btn btn-sm border-0 bg-transparent text-danger p-1"
                           disabled={deletingId === service._id}
+                          aria-label={`Delete ${service.title}`}
+                          title={`Delete ${service.title}`}
                         >
-                          {deletingId === service._id ? "Deleting..." : "Delete"}
+                          <HiTrash className="fs-5" aria-hidden="true" />
                         </button>
                       </td>
                     </tr>
