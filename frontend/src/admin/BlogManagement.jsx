@@ -7,6 +7,7 @@ import {
 } from "../api/blogs";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
+import ConfirmDeleteModal from "./Components/ConfirmDeleteModal";
 import AdminTableSkeleton from "./Components/AdminTableSkeleton";
 import useToast from "./Components/useToast";
 import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
@@ -83,6 +84,8 @@ export default function BlogManagement() {
   const [showModal, setShowModal] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [currentBlogId, setCurrentBlogId] = useState(null);
+  const [blogToDelete, setBlogToDelete] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   const initialFormState = {
     title: "",
@@ -244,18 +247,22 @@ export default function BlogManagement() {
   };
 
   // Delete blog post from Backend
-  const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this blog post?"))
-      return;
+  const confirmDelete = async () => {
+    if (!blogToDelete) return;
+    setDeletingId(blogToDelete._id);
+
     try {
-      await deleteBlogPost(id);
+      await deleteBlogPost(blogToDelete._id);
+      setBlogToDelete(null);
       showToast("Blog post deleted.");
-      fetchBlogs(); // Refresh list from server
+      await fetchBlogs();
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Failed to delete blog post.",
         "error",
       );
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -347,8 +354,9 @@ export default function BlogManagement() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDelete(blog._id)}
+                          onClick={() => setBlogToDelete(blog)}
                           className="btn btn-sm border-0 bg-transparent text-danger p-1"
+                          disabled={deletingId === blog._id}
                           aria-label={`Delete ${blog.title}`}
                           title={`Delete ${blog.title}`}
                         >
@@ -363,6 +371,16 @@ export default function BlogManagement() {
           )}
         </div>
       </div>
+
+      {blogToDelete && (
+        <ConfirmDeleteModal
+          itemName={blogToDelete.title}
+          itemType="blog post"
+          isDeleting={deletingId === blogToDelete._id}
+          onCancel={() => setBlogToDelete(null)}
+          onConfirm={confirmDelete}
+        />
+      )}
 
       {/* Create / Edit Modal */}
       {showModal && (

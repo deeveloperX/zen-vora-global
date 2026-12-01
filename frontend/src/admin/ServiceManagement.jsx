@@ -7,6 +7,7 @@ import {
 } from "../api/services";
 import ServiceIcon from "../Components/ServiceIcon";
 import IconUploadField from "./Components/IconUploadField";
+import ConfirmDeleteModal from "./Components/ConfirmDeleteModal";
 import AdminTableSkeleton from "./Components/AdminTableSkeleton";
 import useToast from "./Components/useToast";
 import { serviceIconOptions } from "../data/ServiceIcons";
@@ -32,6 +33,7 @@ export default function ServiceManagement() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [serviceToDelete, setServiceToDelete] = useState(null);
   const [error, setError] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
@@ -189,16 +191,15 @@ export default function ServiceManagement() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this service?")) {
-      return;
-    }
+  const confirmDelete = async () => {
+    if (!serviceToDelete) return;
 
-    setDeletingId(id);
+    setDeletingId(serviceToDelete._id);
     setError("");
 
     try {
-      await deleteService(id);
+      await deleteService(serviceToDelete._id);
+      setServiceToDelete(null);
       showToast("Service deleted.");
       await loadServices();
     } catch (requestError) {
@@ -292,7 +293,7 @@ export default function ServiceManagement() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDelete(service._id)}
+                          onClick={() => setServiceToDelete(service)}
                           className="btn btn-sm border-0 bg-transparent text-danger p-1"
                           disabled={deletingId === service._id}
                           aria-label={`Delete ${service.title}`}
@@ -309,6 +310,16 @@ export default function ServiceManagement() {
           )}
         </div>
       </div>
+
+      {serviceToDelete && (
+        <ConfirmDeleteModal
+          itemName={serviceToDelete.title}
+          itemType="service"
+          isDeleting={deletingId === serviceToDelete._id}
+          onCancel={() => setServiceToDelete(null)}
+          onConfirm={confirmDelete}
+        />
+      )}
 
       {showModal && (
         <div

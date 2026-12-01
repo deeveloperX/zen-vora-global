@@ -3,6 +3,7 @@ import { useBeforeUnload, useBlocker } from "react-router";
 import { HiPlus, HiTrash } from "react-icons/hi";
 import { getLegalDocBySlug, updateLegalDoc } from "../api/legal";
 import useToast from "./Components/useToast";
+import ConfirmDeleteModal from "./Components/ConfirmDeleteModal";
 import { LegalManagementSkeleton } from "./Components/AdminPageSkeletons";
 
 const emptySectionForm = {
@@ -38,6 +39,7 @@ export default function LegalManagement() {
   const [saving, setSaving] = useState(false);
   const [pendingDocument, setPendingDocument] = useState(null);
   const [showSectionModal, setShowSectionModal] = useState(false);
+  const [sectionToDelete, setSectionToDelete] = useState(null);
   const [newSection, setNewSection] = useState(emptySectionForm);
   const [sectionFormError, setSectionFormError] = useState("");
   const lastSectionRef = useRef(null);
@@ -185,11 +187,18 @@ export default function LegalManagement() {
     showToast("Section added and saved.");
   };
 
-  const removeSection = async (index) => {
+  const confirmRemoveSection = async () => {
+    if (!sectionToDelete) {
+      return;
+    }
+
     const saved = await saveSections(
-      document.sections.filter((_, sectionIndex) => sectionIndex !== index),
+      document.sections.filter(
+        (_, sectionIndex) => sectionIndex !== sectionToDelete.index,
+      ),
     );
     if (saved) {
+      setSectionToDelete(null);
       showToast("Section deleted and saved.");
     }
   };
@@ -457,7 +466,9 @@ export default function LegalManagement() {
                   <button
                     type="button"
                     className="btn btn-sm btn-outline-danger mt-4"
-                    onClick={() => removeSection(index)}
+                    onClick={() =>
+                      setSectionToDelete({ index, title: section.title })
+                    }
                     disabled={saving}
                     aria-label={`Remove ${section.title}`}
                   >
@@ -512,6 +523,16 @@ export default function LegalManagement() {
           </button>
         </div>
       </form>
+
+      {sectionToDelete && (
+        <ConfirmDeleteModal
+          itemName={sectionToDelete.title}
+          itemType="legal section"
+          isDeleting={saving}
+          onCancel={() => setSectionToDelete(null)}
+          onConfirm={confirmRemoveSection}
+        />
+      )}
 
       {showSectionModal && (
         <div

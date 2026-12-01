@@ -6,6 +6,7 @@ import {
   updateFaq,
 } from "../api/faqs";
 import useToast from "./Components/useToast";
+import ConfirmDeleteModal from "./Components/ConfirmDeleteModal";
 import AdminTableSkeleton from "./Components/AdminTableSkeleton";
 import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
 
@@ -25,6 +26,8 @@ export default function FaqManagement() {
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [faqToDelete, setFaqToDelete] = useState(null);
   const [error, setError] = useState("");
 
   const loadFaqs = useCallback(async () => {
@@ -118,12 +121,14 @@ export default function FaqManagement() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this FAQ?")) return;
+  const confirmDelete = async () => {
+    if (!faqToDelete) return;
     setError("");
+    setDeletingId(faqToDelete._id);
 
     try {
-      await deleteFaq(id);
+      await deleteFaq(faqToDelete._id);
+      setFaqToDelete(null);
       showToast("FAQ deleted.");
       await loadFaqs();
     } catch (requestError) {
@@ -133,6 +138,8 @@ export default function FaqManagement() {
           : "Could not delete this FAQ.",
         "error",
       );
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -247,7 +254,8 @@ export default function FaqManagement() {
                       <button
                         type="button"
                         className="btn btn-sm border-0 bg-transparent text-danger p-1"
-                        onClick={() => handleDelete(faq._id)}
+                        onClick={() => setFaqToDelete(faq)}
+                        disabled={deletingId === faq._id}
                         aria-label={`Delete ${faq.question}`}
                         title={`Delete ${faq.question}`}
                       >
@@ -268,6 +276,16 @@ export default function FaqManagement() {
           </div>
         )}
       </div>
+
+      {faqToDelete && (
+        <ConfirmDeleteModal
+          itemName={faqToDelete.question}
+          itemType="FAQ"
+          isDeleting={deletingId === faqToDelete._id}
+          onCancel={() => setFaqToDelete(null)}
+          onConfirm={confirmDelete}
+        />
+      )}
 
       {showModal && (
         <div

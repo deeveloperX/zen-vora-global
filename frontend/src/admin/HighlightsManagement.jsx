@@ -7,6 +7,7 @@ import {
   updateHighlight,
 } from "../api/highlights";
 import IconUploadField from "./Components/IconUploadField";
+import ConfirmDeleteModal from "./Components/ConfirmDeleteModal";
 import { HighlightsManagementSkeleton } from "./Components/AdminPageSkeletons";
 import useToast from "./Components/useToast";
 import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
@@ -20,6 +21,7 @@ export default function HighlightsManagement() {
   const [formData, setFormData] = useState({ title: "", subtitle: "", icon: "FiGlobe" });
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [highlightToDelete, setHighlightToDelete] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -85,17 +87,18 @@ export default function HighlightsManagement() {
     }
   };
 
-  const handleDelete = async (highlight) => {
-    if (!window.confirm(`Are you sure you want to delete "${highlight.title}"?`)) {
-      return;
-    }
+  const confirmDelete = async () => {
+    if (!highlightToDelete) return;
 
-    setDeletingId(highlight.id);
+    setDeletingId(highlightToDelete.id);
     setError("");
 
     try {
-      await deleteHighlight(highlight.id);
-      setHighlights((items) => items.filter((item) => item.id !== highlight.id));
+      await deleteHighlight(highlightToDelete.id);
+      setHighlights((items) =>
+        items.filter((item) => item.id !== highlightToDelete.id),
+      );
+      setHighlightToDelete(null);
       showToast("Highlight deleted.");
     } catch (err) {
       showToast(err.message || "Error deleting highlight.", "error");
@@ -170,7 +173,7 @@ export default function HighlightsManagement() {
                   <button
                     type="button"
                     className="btn btn-sm border-0 bg-transparent text-danger p-1"
-                    onClick={() => handleDelete(highlight)}
+                    onClick={() => setHighlightToDelete(highlight)}
                     disabled={deletingId === highlight.id}
                     aria-label={`Delete ${highlight.title}`}
                     title={`Delete ${highlight.title}`}
@@ -182,6 +185,16 @@ export default function HighlightsManagement() {
             );
           })}
         </div>
+      )}
+
+      {highlightToDelete && (
+        <ConfirmDeleteModal
+          itemName={highlightToDelete.title}
+          itemType="highlight"
+          isDeleting={deletingId === highlightToDelete.id}
+          onCancel={() => setHighlightToDelete(null)}
+          onConfirm={confirmDelete}
+        />
       )}
 
       {showModal && (

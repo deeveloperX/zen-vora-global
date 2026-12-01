@@ -32,7 +32,7 @@ export default function AdminLogin() {
           search: requestedPath.search || '',
           hash: requestedPath.hash || '',
         }
-      : '/dashboard/blogs';
+      : '/dashboard';
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });

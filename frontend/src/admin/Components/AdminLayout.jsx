@@ -146,7 +146,7 @@ export default function AdminLayout() {
           style={{ marginLeft: isSidebarCollapsed ? "80px" : "280px" }}
         >
           <main className="p-4 flex-grow-1">
-            <Outlet />
+            <Outlet context={{ adminName }} />
           </main>
         </div>
       </div>
