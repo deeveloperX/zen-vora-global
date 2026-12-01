@@ -7,6 +7,7 @@ import {
 } from "../api/blogs";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
+import AdminTableSkeleton from "./Components/AdminTableSkeleton";
 import useToast from "./Components/useToast";
 import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
 
@@ -287,9 +288,7 @@ export default function BlogManagement() {
       <div className="card border-0 shadow-sm rounded-3">
         <div className="card-body p-0">
           {loading ? (
-            <div className="text-center py-5">
-              <p className="text-muted mb-0">Loading blog posts...</p>
-            </div>
+            <AdminTableSkeleton type="blogs" />
           ) : blogs.length === 0 ? (
             <div className="text-center py-5">
               <p className="text-muted mb-0">

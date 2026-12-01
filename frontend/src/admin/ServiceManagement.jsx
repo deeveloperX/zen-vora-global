@@ -7,6 +7,7 @@ import {
 } from "../api/services";
 import ServiceIcon from "../Components/ServiceIcon";
 import IconUploadField from "./Components/IconUploadField";
+import AdminTableSkeleton from "./Components/AdminTableSkeleton";
 import useToast from "./Components/useToast";
 import { serviceIconOptions } from "../data/ServiceIcons";
 import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
@@ -239,9 +240,7 @@ export default function ServiceManagement() {
       <div className="card border-0 shadow-sm rounded-3">
         <div className="card-body p-0">
           {loading ? (
-            <p className="text-center text-muted py-5 mb-0" role="status">
-              Loading services...
-            </p>
+            <AdminTableSkeleton type="services" />
           ) : services.length === 0 ? (
             <div className="text-center py-5">
               <p className="text-muted mb-0">

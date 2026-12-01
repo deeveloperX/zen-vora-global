@@ -7,6 +7,7 @@ import {
   updateHighlight,
 } from "../api/highlights";
 import IconUploadField from "./Components/IconUploadField";
+import { HighlightsManagementSkeleton } from "./Components/AdminPageSkeletons";
 import useToast from "./Components/useToast";
 import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
 
@@ -103,7 +104,7 @@ export default function HighlightsManagement() {
     }
   };
 
-  if (loading) return <div className="p-4 text-muted">Loading highlights...</div>;
+  if (loading) return <HighlightsManagementSkeleton />;
 
   return (
     <div className="container-fluid p-0">

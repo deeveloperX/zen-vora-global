@@ -284,6 +284,253 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.skeleton-lines {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 4rem;
+}
+
+.skeleton-line,
+.skeleton-block,
+.skeleton-pill,
+.skeleton-icon,
+.skeleton-stat {
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  background: linear-gradient(90deg, #edf0f4 25%, #f7f8fa 50%, #edf0f4 75%);
+  background-size: 200% 100%;
+  border-radius: 999px;
+  display: block;
+}
+
+.skeleton-line {
+  height: 0.7rem;
+  max-width: 100%;
+}
+
+.skeleton-line-secondary {
+  height: 0.55rem;
+  opacity: 0.75;
+}
+
+.skeleton-block {
+  border-radius: 0.5rem;
+}
+
+.skeleton-pill {
+  height: 1.25rem;
+  width: 4.5rem;
+}
+
+.skeleton-icon {
+  border-radius: 50%;
+  height: 1.35rem;
+  width: 1.35rem;
+}
+
+.skeleton-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  min-width: 3.5rem;
+}
+
+.skeleton-stat {
+  height: 1.2rem;
+  margin-top: 0.25rem;
+  width: 2.5rem;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line,
+  .skeleton-block,
+  .skeleton-pill,
+  .skeleton-icon,
+  .skeleton-stat {
+    animation: none;
+  }
+}
+
+.skeleton-service-image {
+  height: 140px;
+}
+
+.skeleton-service-icon {
+  height: 42px;
+  margin: -1.35rem auto 0.75rem;
+  width: 42px;
+}
+
+.skeleton-service-title {
+  margin: 0 auto 0.8rem;
+  width: 68%;
+}
+
+.accordion-skeleton {
+  width: 100%;
+}
+
+.skeleton-faq-row {
+  border-bottom: 1px solid #edf0f4;
+  padding: 1.1rem 1.25rem;
+}
+
+.skeleton-faq-row:last-child {
+  border-bottom: 0;
+}
+
+.skeleton-cover {
+  border-radius: 0;
+  inset: 0;
+  position: absolute;
+}
+
+.skeleton-read-time {
+  width: 4rem;
+}
+
+.skeleton-author-avatar {
+  height: 2rem;
+  width: 2rem;
+}
+
+.skeleton-author-name {
+  width: 6rem;
+}
+
+.skeleton-read-button {
+  height: 2rem;
+  width: 7rem;
+}
+
+.skeleton-back-link {
+  width: 9rem;
+}
+
+.skeleton-meta {
+  width: 4rem;
+}
+
+.blog-title-skeleton {
+  gap: 0.8rem;
+}
+
+.blog-title-skeleton .skeleton-line {
+  height: 1.65rem;
+}
+
+.blog-author-skeleton {
+  width: min(15rem, 70%);
+}
+
+.blog-content-skeleton {
+  gap: 1rem;
+}
+
+.blog-content-skeleton .skeleton-line {
+  height: 0.85rem;
+}
+
+.skeleton-cta {
+  background-color: #f5f6f8;
+}
+
+.skeleton-cta-button {
+  height: 2.5rem;
+  margin: 1.5rem auto 0;
+  width: 10rem;
+}
+
+.legal-document-skeleton {
+  min-height: 70vh;
+}
+
+.skeleton-legal-banner {
+  background-color: #09284d;
+}
+
+.skeleton-legal-banner .skeleton-line,
+.skeleton-legal-banner .skeleton-pill {
+  background: linear-gradient(90deg, #294361 25%, #3b526c 50%, #294361 75%);
+  background-size: 200% 100%;
+}
+
+.legal-banner-copy {
+  max-width: 28rem;
+}
+
+.skeleton-updated-date {
+  width: 8rem;
+}
+
+.skeleton-section-title {
+  height: 1rem;
+  width: min(15rem, 60%);
+}
+
+.legal-list-skeleton {
+  margin-left: 1rem;
+  max-width: 85%;
+}
+
+.skeleton-admin-eyebrow {
+  width: 8rem;
+}
+
+.skeleton-admin-heading {
+  height: 1.5rem;
+  width: min(17rem, 80%);
+}
+
+.skeleton-admin-subheading {
+  width: min(28rem, 100%);
+}
+
+.skeleton-admin-button {
+  height: 2.5rem;
+  width: 9rem;
+}
+
+.skeleton-highlight-icon {
+  border-radius: 0.75rem;
+  flex: 0 0 48px;
+  height: 48px;
+  width: 48px;
+}
+
+.skeleton-legal-tab {
+  height: 2rem;
+  width: 8rem;
+}
+
+.skeleton-section-count {
+  width: 5rem;
+}
+
+.skeleton-field-label {
+  width: 7rem;
+}
+
+.skeleton-field {
+  height: 2.4rem;
+  width: 100%;
+}
+
+.skeleton-textarea {
+  height: 6rem;
+  width: 100%;
+}
+
+.skeleton-add-section {
+  height: 2rem;
+  width: 7rem;
+}
+
 .admin-sidebar-label,
 .admin-sidebar-brand-copy {
   max-width: 220px;

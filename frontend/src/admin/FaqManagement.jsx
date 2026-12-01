@@ -6,6 +6,7 @@ import {
   updateFaq,
 } from "../api/faqs";
 import useToast from "./Components/useToast";
+import AdminTableSkeleton from "./Components/AdminTableSkeleton";
 import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
 
 const emptyFaq = {
@@ -167,43 +168,46 @@ export default function FaqManagement() {
       <div className="d-flex flex-wrap gap-3 mb-3">
         <div className="border-start border-3 border-warning ps-3">
           <span className="text-muted small d-block">Total questions</span>
-          <strong className="fs-5">{faqs.length}</strong>
+          {loading ? (
+            <span className="skeleton-stat" aria-hidden="true" />
+          ) : (
+            <strong className="fs-5">{faqs.length}</strong>
+          )}
         </div>
         <div className="border-start border-3 border-success ps-3">
           <span className="text-muted small d-block">Published</span>
-          <strong className="fs-5">
-            {faqs.filter((faq) => faq.isPublished).length}
-          </strong>
+          {loading ? (
+            <span className="skeleton-stat" aria-hidden="true" />
+          ) : (
+            <strong className="fs-5">
+              {faqs.filter((faq) => faq.isPublished).length}
+            </strong>
+          )}
         </div>
       </div>
 
       <div className="card border-0 shadow-sm rounded-3">
-        <div
-          className="table-responsive admin-table-responsive"
-          role="region"
-          aria-label="FAQ management table"
-          tabIndex={0}
-        >
-          <table className="table table-hover align-middle mb-0">
-            <thead className="table-light text-secondary small">
-              <tr>
-                <th className="py-3 ps-4">Question</th>
-                <th className="py-3">Answer</th>
-                <th className="py-3">Order</th>
-                <th className="py-3">Status</th>
-                <th className="py-3 text-end pe-4">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading && (
+        {loading ? (
+          <AdminTableSkeleton type="faqs" />
+        ) : (
+          <div
+            className="table-responsive admin-table-responsive"
+            role="region"
+            aria-label="FAQ management table"
+            tabIndex={0}
+          >
+            <table className="table table-hover align-middle mb-0">
+              <thead className="table-light text-secondary small">
                 <tr>
-                  <td colSpan="5" className="text-center text-muted py-5">
-                    Loading FAQs...
-                  </td>
+                  <th className="py-3 ps-4">Question</th>
+                  <th className="py-3">Answer</th>
+                  <th className="py-3">Order</th>
+                  <th className="py-3">Status</th>
+                  <th className="py-3 text-end pe-4">Actions</th>
                 </tr>
-              )}
-              {!loading &&
-                faqs.map((faq) => (
+              </thead>
+              <tbody>
+                {faqs.map((faq) => (
                   <tr key={faq._id}>
                     <td
                       className="ps-4 fw-semibold"
@@ -252,16 +256,17 @@ export default function FaqManagement() {
                     </td>
                   </tr>
                 ))}
-              {!loading && faqs.length === 0 && (
-                <tr>
-                  <td colSpan="5" className="text-center text-muted py-5">
-                    No FAQs yet. Add the first question to get started.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                {faqs.length === 0 && (
+                  <tr>
+                    <td colSpan="5" className="text-center text-muted py-5">
+                      No FAQs yet. Add the first question to get started.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {showModal && (

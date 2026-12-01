@@ -5,6 +5,7 @@ import { BsArrowRightShort } from "react-icons/bs";
 import DOMPurify from "isomorphic-dompurify";
 import "react-quill-new/dist/quill.snow.css";
 import "./BlogDetails.css";
+import { BlogDetailsSkeleton } from "../Components/LoadingSkeletons";
 
 const BlogDetails = () => {
   const { slug } = useParams(); // Capture slug instead of id
@@ -49,11 +50,7 @@ const BlogDetails = () => {
   }, [slug]);
 
   if (loading) {
-    return (
-      <div className="container py-5 text-center min-vh-100 d-flex align-items-center justify-content-center">
-        <p className="text-muted">Loading article...</p>
-      </div>
-    );
+    return <BlogDetailsSkeleton />;
   }
 
   if (error || notFound || !post) {

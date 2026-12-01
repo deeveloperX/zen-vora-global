@@ -1,4 +1,5 @@
 import ServiceIcon from "./ServiceIcon";
+import { ServicesSkeleton } from "./LoadingSkeletons";
 import useServices from "../hooks/useServices";
 
 const Services = () => {
@@ -29,31 +30,23 @@ const Services = () => {
         </p>
       </div>
 
-      {/* 5 Cards Row */}
-      <div className="row g-3 justify-content-center align-items-stretch">
-        {loading && (
-          <p className="text-muted text-center" role="status">
-            Loading services...
-          </p>
-        )}
-        {error && (
-          <p className="text-danger text-center" role="alert">
-            {error}
-          </p>
-        )}
-        {!loading && !error && services.length === 0 && (
-          <p className="text-muted text-center">No services are available yet.</p>
-        )}
-        {!loading &&
-          !error &&
-          services.map((service) => (
+      {loading ? (
+        <ServicesSkeleton />
+      ) : error ? (
+        <p className="text-danger text-center" role="alert">
+          {error}
+        </p>
+      ) : services.length === 0 ? (
+        <p className="text-muted text-center">No services are available yet.</p>
+      ) : (
+        <div className="row g-3 justify-content-center align-items-stretch">
+          {services.map((service) => (
             <div
               key={service._id}
               className="col-12 col-sm-6 col-md-4 col-lg"
               style={{ minWidth: "220px" }}
             >
               <div className="card feature-card h-100 border-0 rounded-4 shadow-sm bg-white overflow-hidden d-flex flex-column">
-                {/* Image Container */}
                 <div style={{ height: "140px", overflow: "hidden" }}>
                   <img
                     src={service.image}
@@ -61,10 +54,7 @@ const Services = () => {
                     className="w-100 h-100 object-fit-cover"
                   />
                 </div>
-
-                {/* Card Content */}
                 <div className="card-body p-3 pt-4 text-center position-relative d-flex flex-column justify-content-between">
-                  {/* Floating Circular Orange Badge */}
                   <div
                     className="position-absolute start-50 translate-middle rounded-circle text-white d-flex align-items-center justify-content-center shadow-sm"
                     style={{
@@ -77,14 +67,12 @@ const Services = () => {
                   >
                     <ServiceIcon name={service.icon} />
                   </div>
-
                   <h6
                     className="fw-bold mt-2 mb-2"
                     style={{ fontSize: "1rem", color: "#0d1b2a" }}
                   >
                     {service.title}
                   </h6>
-
                   <p
                     className="text-secondary mb-0"
                     style={{ fontSize: "0.82rem", lineHeight: "1.4" }}
@@ -95,7 +83,8 @@ const Services = () => {
               </div>
             </div>
           ))}
-      </div>
+        </div>
+      )}
     </section>
   );
 };

@@ -3,6 +3,7 @@ import { useBeforeUnload, useBlocker } from "react-router";
 import { HiPlus, HiTrash } from "react-icons/hi";
 import { getLegalDocBySlug, updateLegalDoc } from "../api/legal";
 import useToast from "./Components/useToast";
+import { LegalManagementSkeleton } from "./Components/AdminPageSkeletons";
 
 const emptySectionForm = {
   title: "",
@@ -292,14 +293,7 @@ export default function LegalManagement() {
   };
 
   if (loading) {
-    return (
-      <div className="container-fluid p-4 text-center">
-        <div className="spinner-border text-dark" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-        <p className="text-muted mt-2 small">Loading legal documents...</p>
-      </div>
-    );
+    return <LegalManagementSkeleton />;
   }
 
   if (!document) {
